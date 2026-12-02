@@ -27,9 +27,13 @@ import ImageLightbox from "@/components/shared/ImageLightbox";
 import Pagination from "@/components/shared/Pagination";
 import { Button } from "@/components/ui/button";
 import ClassAttendanceDialog from "@/features/attendance/components/ClassAttendanceDialog";
+import { getSocket } from "@/services/socket";
 import {
   ADMIN_OVERRIDE_ACTION_LABELS,
+  ATTENDANCE_SESSION_UPDATED_EVENT,
   ATTENDANCE_STATUS_META,
+  CHECKIN_OVERRIDABLE_STATUSES,
+  NEEDS_ATTENTION_STATUSES,
   formatDateVN,
 } from "@/features/attendance/constants/attendanceDisplay";
 import {
@@ -53,7 +57,7 @@ const STATUS_TABS = [
 ];
 
 const AdminConfirmOnBehalfModal = ({ session, loading, onClose, onSubmitConfirm }) => {
-  const canConfirmCheckInOnly = session.status === "WAITING_CHECKIN_CONFIRMATION" || session.status === "CHECKIN_EXPIRED";
+  const canConfirmCheckInOnly = CHECKIN_OVERRIDABLE_STATUSES.includes(session.status);
 
   const {
     register,
@@ -117,9 +121,11 @@ const AdminConfirmOnBehalfModal = ({ session, loading, onClose, onSubmitConfirm 
             <option value="VALIDATE_SESSION">
               Xác nhận hoàn thành & tính 1 buổi hợp lệ (VALID)
             </option>
-            <option value="CONFIRM_CHECKIN_ON_BEHALF">
-              Chỉ xác nhận Check-in thay học viên (Chuyển sang Đang học)
-            </option>
+            {canConfirmCheckInOnly && (
+              <option value="CONFIRM_CHECKIN_ON_BEHALF">
+                Chỉ xác nhận Check-in thay học viên (Chuyển sang Đang học)
+              </option>
+            )}
           </select>
           {errors.action && (
             <p className="mt-1 text-xs text-rose-600">{errors.action.message}</p>
@@ -430,7 +436,7 @@ const AdminAttendancePage = () => {
       }
       const group = map.get(key);
       group.sessions.push(s);
-      if (["NEEDS_REVIEW", "EXPIRED_CHECKIN", "EXPIRED_CHECKOUT", "REJECTED"].includes(s.status)) {
+      if (NEEDS_ATTENTION_STATUSES.includes(s.status)) {
         group.needsAttentionCount += 1;
       }
       if (s.dispute?.status === "pending") {
@@ -453,6 +459,15 @@ const AdminAttendancePage = () => {
 
   useEffect(() => {
     loadSessions();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, statusFilter, disputeOnly, appliedClassCode]);
+
+  // Realtime: buổi nào đổi trạng thái thì tải lại danh sách theo bộ lọc hiện tại.
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return undefined;
+    socket.on(ATTENDANCE_SESSION_UPDATED_EVENT, loadSessions);
+    return () => socket.off(ATTENDANCE_SESSION_UPDATED_EVENT, loadSessions);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, statusFilter, disputeOnly, appliedClassCode]);
 
