@@ -20,9 +20,13 @@ import {
 import Modal from "@/components/shared/Modal";
 import ImageLightbox from "@/components/shared/ImageLightbox";
 import { Button } from "@/components/ui/button";
+import { getSocket } from "@/services/socket";
 import {
   ADMIN_OVERRIDE_ACTION_LABELS,
+  ATTENDANCE_SESSION_UPDATED_EVENT,
   ATTENDANCE_STATUS_META,
+  CHECKIN_OVERRIDABLE_STATUSES,
+  OPEN_ATTENDANCE_STATUSES,
   formatDateVN,
   formatRemainingWindow,
   validateAttendancePhotoFile,
@@ -46,10 +50,10 @@ import {
 import { clearAttendanceOverview } from "@/features/attendance/store/attendanceSlice";
 
 const formatOperationalIssue = (s) => {
-  if (s.status === "EXPIRED_CHECKIN") {
+  if (s.status === "CHECKIN_EXPIRED") {
     return "Học viên chưa bấm xác nhận vào lớp trong hạn 30 phút kể từ lúc gia sư gửi Check-in.";
   }
-  if (s.status === "EXPIRED_CHECKOUT") {
+  if (s.status === "CHECKOUT_EXPIRED") {
     return "Học viên chưa bấm xác nhận kết thúc trong hạn 30 phút kể từ lúc gia sư gửi Check-out.";
   }
   if (s.status === "INSUFFICIENT_DURATION") {
@@ -66,12 +70,8 @@ const AdminSessionCasePanel = ({ session, onSuccess }) => {
 
   const canValidate = session.status !== "VALID";
   const canInvalidate = session.status !== "INVALIDATED";
-  const canReopenCheckIn = [
-    "WAITING_CHECKIN_CONFIRMATION",
-    "EXPIRED_CHECKIN",
-    "REJECTED",
-    "NEEDS_REVIEW",
-  ].includes(session.status);
+  // Khớp BE: chỉ chờ/quá hạn check-in mới "xác nhận vào lớp thay" được.
+  const canReopenCheckIn = CHECKIN_OVERRIDABLE_STATUSES.includes(session.status);
 
   const runAction = async (thunkCreator, payload) => {
     const trimmed = notes.trim();
@@ -160,7 +160,7 @@ const AdminSessionCasePanel = ({ session, onSuccess }) => {
               className="h-8 border-amber-200 bg-white px-3 text-xs text-amber-800 hover:bg-amber-50"
             >
               <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-              Yêu cầu xác nhận lại
+              Xác nhận vào lớp thay
             </Button>
           )}
         </div>
@@ -605,6 +605,22 @@ const ClassAttendanceDialog = ({ open = true, classId, onClose, inline = false }
     const timer = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [open, activeStatus]);
+
+  const viewingPeriodId = selectedPeriodId || overview?.currentPeriod?.id || "";
+
+  // Realtime: BE phát `attendance:session_updated` tới gia sư, người đăng và admin khi buổi đổi trạng thái
+  // → người đăng thấy yêu cầu check-in ngay, không phải tải lại (cửa sổ xác nhận chỉ 30 phút).
+  // ponytail: tải lại tổng quan thay vì vá state tại chỗ — tiến độ tuần/kỳ do BE tính, giữ 1 nguồn sự thật.
+  useEffect(() => {
+    const socket = getSocket();
+    if (!open || !classId || !socket) return undefined;
+    const onSessionUpdated = ({ session } = {}) => {
+      if (String(session?.classId) !== String(classId)) return;
+      dispatch(fetchAttendanceOverviewThunk({ classId, periodId: viewingPeriodId || undefined }));
+    };
+    socket.on(ATTENDANCE_SESSION_UPDATED_EVENT, onSessionUpdated);
+    return () => socket.off(ATTENDANCE_SESSION_UPDATED_EVENT, onSessionUpdated);
+  }, [open, classId, viewingPeriodId, dispatch]);
 
   if (!open || !classId) return null;
 
@@ -1320,7 +1336,8 @@ const ClassAttendanceDialog = ({ open = true, classId, onClose, inline = false }
 
                         {/* Footer action */}
                         {(viewerRole === "tutor" || viewerRole === "poster") &&
-                          s.dispute?.status !== "pending" && (
+                          s.dispute?.status !== "pending" &&
+                          !OPEN_ATTENDANCE_STATUSES.includes(s.status) && (
                             <div className="mt-3 flex justify-end border-t border-slate-100 pt-2.5">
                               <Button
                                 type="button"

@@ -40,7 +40,8 @@ export const ATTENDANCE_STATUS_META = {
     badgeClass: "border-rose-200 bg-rose-50 text-rose-800",
   },
   NEEDS_REVIEW: {
-    label: "Quá thời gian mở buổi — Cần Admin rà soát",
+    // Đến từ nhiều nguồn: quá 12h chưa check-out, học viên từ chối check-out, hoặc có phản ánh.
+    label: "Cần Admin rà soát",
     shortLabel: "Cần rà soát",
     badgeClass: "border-red-200 bg-red-50 text-red-800",
   },
@@ -50,6 +51,27 @@ export const ATTENDANCE_STATUS_META = {
     badgeClass: "border-slate-300 bg-slate-100 text-slate-700",
   },
 };
+
+// Sự kiện socket BE phát mỗi khi một buổi đổi trạng thái (ATTENDANCE_SOCKET_EVENTS.SESSION_UPDATED).
+export const ATTENDANCE_SESSION_UPDATED_EVENT = "attendance:session_updated";
+
+// Nhóm trạng thái dùng chung — PHẢI khớp BE (constants/attendance + attendance.repository).
+// Buổi còn mở: chưa cho phản ánh (BE trả 409).
+export const OPEN_ATTENDANCE_STATUSES = [
+  "WAITING_CHECKIN_CONFIRMATION",
+  "IN_PROGRESS",
+  "WAITING_CHECKOUT_CONFIRMATION",
+];
+// Admin chỉ "xác nhận Check-in thay" được ở các trạng thái này (BE trả 409 với trạng thái khác).
+export const CHECKIN_OVERRIDABLE_STATUSES = ["WAITING_CHECKIN_CONFIRMATION", "CHECKIN_EXPIRED"];
+// Trạng thái cần Admin để mắt tới (khớp NEEDS_REVIEW_STATUSES phía BE).
+export const NEEDS_ATTENTION_STATUSES = [
+  "NEEDS_REVIEW",
+  "CHECKIN_EXPIRED",
+  "CHECKOUT_EXPIRED",
+  "INSUFFICIENT_DURATION",
+  "REJECTED",
+];
 
 export const ADMIN_OVERRIDE_ACTION_LABELS = {
   VALIDATE_SESSION: "Xác nhận hợp lệ thay học viên (Tính 1 buổi)",
