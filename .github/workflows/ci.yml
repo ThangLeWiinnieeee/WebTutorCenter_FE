@@ -1,0 +1,62 @@
+# CI/CD Frontend
+# - PR vào main: build → pass thì bot approve PR (KHÔNG merge, người dùng tự merge).
+# - Push lên main (sau merge): build → pass thì gọi deploy hook Vercel (production).
+name: CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # PR: push mới huỷ lượt cũ. main: không huỷ giữa chừng một lần deploy.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Repo không commit package-lock.json (.gitignore) nên dùng npm install thay cho npm ci.
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+
+  approve:
+    needs: build
+    # Bỏ qua PR từ fork (token chỉ có quyền đọc).
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Approve PR khi CI pass
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr review "$PR_URL" --approve --body "CI pass ✅ — tự động approve. Người dùng tự merge."
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Gọi Vercel deploy hook
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::Thiếu secret VERCEL_DEPLOY_HOOK_URL (Vercel → Settings → Git → Deploy Hooks, nhánh main)."
+            exit 1
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Đã yêu cầu Vercel deploy commit ${GITHUB_SHA::7}."
