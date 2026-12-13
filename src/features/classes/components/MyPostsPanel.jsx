@@ -33,7 +33,12 @@ import {
   deleteClassThunk,
   fetchMyPostsThunk,
 } from "@/features/classes/store/classThunks";
-import { formatDateTime, formatPrice, formatStudentGender } from "@/features/classes/utils/classFormatters";
+import {
+  completionRequirementHint,
+  formatDateTime,
+  formatPrice,
+  formatStudentGender,
+} from "@/features/classes/utils/classFormatters";
 import { CLASS_STATUS_META } from "@/features/classes/utils/classStatus";
 import Pagination from "@/components/shared/Pagination";
 import ClassApplicantsDialog from "@/features/classes/components/ClassApplicantsDialog";
@@ -433,6 +438,7 @@ export default function MyPostsPanel() {
                     type="button"
                     onClick={(e) => handleComplete(e, item.id)}
                     disabled={completingId === item.id}
+                    title={completionRequirementHint(item)}
                     className="h-9 rounded-lg bg-violet-600 px-4 text-sm font-semibold text-white hover:bg-violet-700"
                   >
                     {completingId === item.id ? (
