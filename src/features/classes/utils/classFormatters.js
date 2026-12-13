@@ -15,6 +15,11 @@ export const classFee = (classItem) => {
 };
 
 // Ngày/giờ dùng bản chung, giữ dấu "-" làm ký tự trống như các màn lớp học vẫn hiển thị.
+// Điều kiện xác nhận hoàn thành lớp — khớp BE (class.service.confirmClassCompletion): gia sư đã trả
+// phí + đủ số buổi hợp lệ của 1 kỳ điểm danh (sessionsPerWeek × 4).
+export const completionRequirementHint = (classItem) =>
+  `Cần gia sư đã thanh toán phí nhận lớp và đủ ${(classItem?.sessionsPerWeek || 0) * 4} buổi điểm danh hợp lệ.`;
+
 export const formatDate = (value) => formatDateBase(value, "-");
 export const formatDateTime = (value) => formatDateTimeBase(value, "-");
 

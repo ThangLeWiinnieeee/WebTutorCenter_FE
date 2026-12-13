@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import Modal from "@/components/shared/Modal";
 import {
+  completionRequirementHint,
   formatAvailabilitySlotsDetailed,
   formatClassTutorPrefsSummary,
   formatDate,
@@ -462,6 +463,7 @@ const MyClassDetailDialog = ({ open, application, onClose, onCancelled, onComple
                   type="button"
                   onClick={handleComplete}
                   disabled={completing}
+                  title={completionRequirementHint(classItem)}
                   className="h-10 rounded-lg bg-violet-600 text-white hover:bg-violet-700 sm:mr-auto"
                 >
                   {completing ? (
