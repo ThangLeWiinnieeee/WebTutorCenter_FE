@@ -62,6 +62,13 @@ const StatusBadge = ({ status }) => {
   );
 };
 
+// Lời mời không thành → BE đã chuyển bài sang công khai.
+const FAILED_INVITE_TEXT = {
+  invite_declined: "Gia sư đã từ chối dạy lớp này.",
+  rejected: "Admin đã từ chối gia sư này.",
+  cancelled: "Gia sư đã hủy nhận lớp này.",
+};
+
 // Bảng bài đăng của người dùng: xem ứng viên, sửa, xóa và xác nhận hoàn thành.
 export default function MyPostsPanel() {
   const dispatch = useDispatch();
@@ -382,57 +389,64 @@ export default function MyPostsPanel() {
               </div>
             )}
 
-            {item.invitedTutor &&
-              ["invited", "selected", "invite_declined"].includes(item.invitedTutor.status) && (
-                <div className="mt-3 border-t border-slate-100 pt-3">
-                  <div
-                    className={`rounded-xl border p-3 ${
-                      item.invitedTutor.status === "invite_declined"
-                        ? "border-rose-200 bg-rose-50/60"
-                        : item.invitedTutor.status === "selected"
-                          ? "border-sky-200 bg-sky-50/60"
-                          : "border-amber-200 bg-amber-50/60"
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full border border-brand/20 bg-white px-2 py-0.5 text-xs font-semibold text-brand">
-                        <Handshake className="h-3.5 w-3.5" />
-                        Gia sư được mời
+            {item.invitedTutor && ["open", "expired"].includes(item.status) && (
+              <div className="mt-3 border-t border-slate-100 pt-3">
+                <div
+                  className={`rounded-xl border p-3 ${
+                    FAILED_INVITE_TEXT[item.invitedTutor.status]
+                      ? "border-rose-200 bg-rose-50/60"
+                      : item.invitedTutor.status === "selected"
+                        ? "border-sky-200 bg-sky-50/60"
+                        : "border-amber-200 bg-amber-50/60"
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-brand/20 bg-white px-2 py-0.5 text-xs font-semibold text-brand">
+                      <Handshake className="h-3.5 w-3.5" />
+                      Gia sư được mời
+                    </span>
+                    <span className="font-semibold text-slate-900">
+                      {item.invitedTutor.tutor?.fullName || "Gia sư"}
+                    </span>
+                    {item.invitedTutor.tutor?.occupationStatus && (
+                      <span className="text-xs text-slate-500">
+                        {OCCUPATION_STATUS_LABEL[item.invitedTutor.tutor.occupationStatus] ||
+                          item.invitedTutor.tutor.occupationStatus}
                       </span>
-                      <span className="font-semibold text-slate-900">
-                        {item.invitedTutor.tutor?.fullName || "Gia sư"}
-                      </span>
-                      {item.invitedTutor.tutor?.occupationStatus && (
-                        <span className="text-xs text-slate-500">
-                          {OCCUPATION_STATUS_LABEL[item.invitedTutor.tutor.occupationStatus] ||
-                            item.invitedTutor.tutor.occupationStatus}
-                        </span>
-                      )}
-                    </div>
-                    {item.invitedTutor.status === "invited" && (
-                      <p className="mt-2 text-sm font-medium text-amber-700">
-                        Đã gửi lời mời — đang chờ gia sư phản hồi.
-                      </p>
-                    )}
-                    {item.invitedTutor.status === "selected" && (
-                      <p className="mt-2 text-sm font-medium text-sky-700">
-                        Gia sư đã đồng ý nhận lớp — đang chờ admin xét duyệt.
-                      </p>
-                    )}
-                    {item.invitedTutor.status === "invite_declined" && (
-                      <div className="mt-2">
-                        <p className="text-sm font-medium text-rose-700">Gia sư đã từ chối dạy lớp này.</p>
-                        {item.invitedTutor.declineReason && (
-                          <p className="mt-1 rounded-lg bg-white/70 px-3 py-1.5 text-xs text-slate-600">
-                            <span className="font-medium text-slate-500">Lý do:</span>{" "}
-                            {item.invitedTutor.declineReason}
-                          </p>
-                        )}
-                      </div>
                     )}
                   </div>
+                  {item.invitedTutor.status === "invited" && (
+                    <p className="mt-2 text-sm font-medium text-amber-700">
+                      Đã gửi lời mời — đang chờ gia sư phản hồi.
+                    </p>
+                  )}
+                  {item.invitedTutor.status === "selected" && (
+                    <p className="mt-2 text-sm font-medium text-sky-700">
+                      Gia sư đã đồng ý nhận lớp — đang chờ admin xét duyệt.
+                    </p>
+                  )}
+                  {FAILED_INVITE_TEXT[item.invitedTutor.status] && (
+                    <div className="mt-2">
+                      <p className="text-sm font-medium text-rose-700">
+                        {FAILED_INVITE_TEXT[item.invitedTutor.status]}
+                      </p>
+                      {item.invitedTutor.status === "invite_declined" && item.invitedTutor.declineReason && (
+                        <p className="mt-1 rounded-lg bg-white/70 px-3 py-1.5 text-xs text-slate-600">
+                          <span className="font-medium text-slate-500">Lý do:</span>{" "}
+                          {item.invitedTutor.declineReason}
+                        </p>
+                      )}
+                      {item.status === "open" && (
+                        <p className="mt-1.5 text-sm text-slate-600">
+                          Bài đăng đã chuyển sang công khai để gia sư khác ứng tuyển. Bạn có thể sửa hoặc xóa
+                          bài khi chưa có ai ứng tuyển.
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
+            )}
 
             {/* BE chỉ trả SĐT gia sư đã ghép khi đã đóng phí nhận lớp → phone null nghĩa là chưa đóng phí. */}
             {item.status === "matched" && item.matchedTutor?.phone === null && (
