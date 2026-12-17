@@ -91,6 +91,8 @@ const NOTIFICATION_LINK = {
   CLASS_INVITE_RECEIVED: { to: "/class-invitations", label: "Xem lời mời dạy lớp" },
   CLASS_INVITE_ACCEPTED: { to: "/my-posts", label: "Xem bài đăng của tôi" },
   CLASS_INVITE_DECLINED: { to: "/my-posts", label: "Xem bài đăng của tôi" },
+  // Gia sư hủy lớp đã nhận → báo người đăng
+  CLASS_APPLICATION_CANCELLED: { to: "/my-posts", label: "Xem bài đăng của tôi" },
   // Gia sư được admin duyệt nhận lớp → mở danh sách nhận lớp
   CLASS_APPLICATION_APPROVED: { to: "/my-classes", label: "Xem danh sách nhận lớp" },
   // Chuyển phí thành công → xem hóa đơn; thất bại → về danh sách nhận lớp để thử lại
