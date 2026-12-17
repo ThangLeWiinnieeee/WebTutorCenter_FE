@@ -349,13 +349,14 @@ const NewClassDetailPage = () => {
                 <div className="min-w-0">
                   <p className="text-xs text-slate-500">Số điện thoại gia sư</p>
                   <p className="text-base font-bold text-slate-900">
-                    {detail.matchedTutor.phone || "Chưa cập nhật"}
+                    {detail.matchedTutor.phone || "Sẽ hiển thị sau khi gia sư hoàn tất phí nhận lớp"}
                   </p>
                 </div>
               </div>
               <p className="mt-3 text-xs text-slate-500">
-                Admin đã duyệt gia sư này cho bài đăng của bạn. Bạn có thể liên hệ trực tiếp với gia sư qua số
-                điện thoại trên.
+                Admin đã duyệt gia sư này cho bài đăng của bạn.
+                {detail.matchedTutor.phone &&
+                  " Bạn có thể liên hệ trực tiếp với gia sư qua số điện thoại trên."}
               </p>
             </article>
           )}

@@ -179,8 +179,8 @@ export default function TutorDetailPage() {
           {/* Thông tin liên hệ được bảo mật cho tới khi ghép lớp */}
           <InfoCard title="Liên hệ" icon={<ShieldCheck className="w-4 h-4 text-green-600" />}>
             <p className="text-sm text-gray-600 leading-relaxed">
-              Thông tin liên hệ của gia sư được bảo mật. Số điện thoại và email chỉ được chia sẻ giữa bạn và
-              gia sư sau khi gia sư nhận lớp của bạn.
+              Thông tin liên hệ của gia sư được bảo mật. Số điện thoại chỉ được chia sẻ sau khi gia sư nhận
+              lớp của bạn và hoàn tất phí nhận lớp.
             </p>
           </InfoCard>
 
