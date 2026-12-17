@@ -27,6 +27,7 @@ import DirectSupportCard from "@/features/classes/components/DirectSupportCard";
 import classService from "@/features/classes/services/classService";
 import { fetchClassDetailThunk } from "@/features/classes/store/classThunks";
 import useReceiveClass from "@/features/classes/hooks/useReceiveClass";
+import { STATUS_META } from "@/features/classes/utils/applicationStatus";
 import {
   CLASS_FEE_LABEL,
   classFee,
@@ -41,6 +42,12 @@ import useAuth from "@/features/auth/hooks/useAuth";
 import { OCCUPATION_STATUS_LABEL, GENDER_LABEL } from "@/features/tutors/constants";
 import AOS from "aos";
 
+// Trạng thái lời mời chỉ có ở trang này; các trạng thái đơn khác dùng STATUS_META.
+const MY_STATUS_LABEL = {
+  invited: "Bạn được mời dạy lớp này · Xem lời mời",
+  invite_declined: "Bạn đã từ chối lời mời dạy lớp này",
+};
+
 // Trang chi tiết một lớp cần gia sư kèm gợi ý các lớp liên quan.
 const NewClassDetailPage = () => {
   const { id } = useParams();
@@ -48,7 +55,10 @@ const NewClassDetailPage = () => {
   const dispatch = useDispatch();
   const { isAuthenticated, user, loading } = useAuth();
   const { detail, loadingDetail } = useSelector((state) => state.classes);
-  const { receiveDialog, applying, openReceive, confirmApply, closeDialog } = useReceiveClass();
+  const { receiveDialog, applying, openReceive, confirmApply, closeDialog } = useReceiveClass(() =>
+    setAppliedClassId(id),
+  );
+  const [appliedClassId, setAppliedClassId] = useState(null); // lớp vừa gửi đơn ở trang này
   const [relatedClasses, setRelatedClasses] = useState([]);
   const [latestClasses, setLatestClasses] = useState([]);
   const [sidebarSuggestedClasses, setSidebarSuggestedClasses] = useState([]);
@@ -163,6 +173,7 @@ const NewClassDetailPage = () => {
   }
 
   const isOwnPost = isAuthenticated && user?.id != null && detail.createdBy === user.id;
+  const myStatus = detail.myApplicationStatus || (appliedClassId === id ? "pending" : null);
 
   // Ô phí nhận lớp + CTA dùng chung: desktop nổi góc phải bài, điện thoại đặt xuống cuối
   const priceCard = (extraClass) => (
@@ -176,6 +187,17 @@ const NewClassDetailPage = () => {
       {isOwnPost ? (
         <div className="mt-3 flex h-11 w-full items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-sm font-medium text-slate-500">
           Bài đăng của bạn
+        </div>
+      ) : myStatus ? (
+        <Link
+          to={myStatus === "invited" ? "/class-invitations" : "/my-classes"}
+          className="mt-3 block rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-center text-sm font-semibold text-sky-700 hover:bg-sky-100"
+        >
+          {MY_STATUS_LABEL[myStatus] || `Bạn đã ứng tuyển: ${STATUS_META[myStatus]?.label || myStatus}`}
+        </Link>
+      ) : detail.status !== "open" ? (
+        <div className="mt-3 rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-center text-sm font-medium text-slate-500">
+          Lớp đã ngừng nhận gia sư
         </div>
       ) : (
         <Button

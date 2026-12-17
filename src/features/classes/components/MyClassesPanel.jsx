@@ -60,6 +60,10 @@ export default function MyClassesPanel() {
     const suffix = classCode ? ` mã lớp ${classCode}` : "";
     if (payment === "success") {
       toast.success(`Đã thanh toán phí nhận lớp${suffix} thành công! Thông tin lớp đã được mở khóa.`);
+    } else if (payment === "pending") {
+      toast.info(
+        `Chưa xác nhận được kết quả thanh toán${suffix}. Nếu bạn đã trả tiền, hãy chờ vài phút rồi xem lại trước khi thanh toán lần nữa.`,
+      );
     } else {
       toast.error(`Thanh toán phí nhận lớp${suffix} thất bại. Vui lòng liên hệ admin nếu có lỗi.`);
     }

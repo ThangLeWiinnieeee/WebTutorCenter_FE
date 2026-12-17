@@ -14,7 +14,7 @@ export default function TopThisMonthTutors({ tutors = [] }) {
       {/* Tutor List */}
       <div className="space-y-4">
         {tutors.length === 0 ? (
-          <p className="text-gray-500 text-sm text-center py-4">Không có dữ liệu</p>
+          <p className="text-gray-500 text-sm text-center py-4">Tháng này chưa có gia sư nào nhận lớp</p>
         ) : (
           tutors.map((tutor, index) => (
             <Link

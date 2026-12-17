@@ -1,31 +1,52 @@
-// Fixed intro sections for HomePage
+// Các bước tìm gia sư và lý do chọn trung tâm trên trang chủ. Chỉ nêu tính năng hệ thống đang có.
+export const HOW_IT_WORKS = [
+  { title: "Đăng tin hoặc mời gia sư", description: "Điền môn, khu vực, lịch học và xem báo giá ngay." },
+  { title: "Chọn gia sư", description: "Xem hồ sơ các gia sư ứng tuyển và chọn người phù hợp." },
+  { title: "Admin duyệt lớp", description: "Trung tâm kiểm tra rồi kết nối hai bên." },
+  { title: "Học và đánh giá", description: "Xác nhận từng buổi học, đánh giá gia sư khi kết thúc." },
+];
+
 export const INTRO_SECTIONS = [
   {
-    id: "why-us",
-    title: "Tại sao chọn WebTutorCenter",
+    id: "verified-tutors",
+    title: "Hồ sơ gia sư được kiểm duyệt",
     description:
-      "Chúng tôi cung cấp nền tảng kết nối giữa học viên và giáo viên gia sư chuyên nghiệp. Với hệ thống bài toán thực tế, quá trình làm việc linh hoạt, chúng tôi giúp học viên đạt kết quả tốt nhất.",
-    icon: "star",
+      "Gia sư phải nộp CCCD cùng bằng cấp hoặc thẻ sinh viên. Admin duyệt hồ sơ trước khi gia sư được nhận lớp.",
+    icon: "shield",
   },
   {
-    id: "quality-team",
-    title: "Đội ngũ giáo viên chất lượng cao",
+    id: "your-choice",
+    title: "Bạn là người chọn gia sư",
     description:
-      "Tất cả giáo viên gia sư trên nền tảng WebTutorCenter đều qua vòng kiểm duyệt chặt chẽ. Họ có chứng chỉ, kinh nghiệm dạy học tối thiểu 2 năm và được xếp hạng bởi học viên.",
+      "Đăng tin để gia sư ứng tuyển, hoặc mời thẳng gia sư bạn thích. Lớp chỉ được giao cho người bạn đã chọn.",
     icon: "users",
   },
   {
-    id: "nationwide",
-    title: "Phạm vi hoạt động toàn quốc",
+    id: "clear-price",
+    title: "Biết học phí trước khi đăng",
     description:
-      "Chúng tôi hiện đã hoạt động tại hơn 30 tỉnh thành trên cả nước. Học viên có thể tìm kiếm giáo viên gia sư tại bất kỳ tỉnh thành nào, với các lựa chọn giáo viên đa dạng.",
-    icon: "map",
+      "Hệ thống báo giá theo môn, số buổi và thời lượng, trừ sẵn mã ưu đãi, trước khi bạn xác nhận đăng tin.",
+    icon: "price",
+  },
+  {
+    id: "attendance",
+    title: "Điểm danh từng buổi",
+    description:
+      "Gia sư gửi ảnh lúc bắt đầu và kết thúc, người học xác nhận. Buổi nào có vấn đề, bạn gửi phản ánh để admin xử lý.",
+    icon: "camera",
+  },
+  {
+    id: "real-reviews",
+    title: "Đánh giá từ lớp học thật",
+    description:
+      "Chỉ người đã hoàn thành lớp mới được đánh giá, mỗi lớp một lần, nên điểm sao phản ánh đúng trải nghiệm.",
+    icon: "star",
   },
   {
     id: "support",
-    title: "Hỗ trợ 24/7",
+    title: "Nhắn tin trực tiếp với admin",
     description:
-      "Đội hỗ trợ khách hàng của chúng tôi luôn sẵn sàng giúp bạn 24/7. Bạn có bất kỳ câu hỏi hay vấn đề nào, hãy liên hệ với chúng tôi qua điện thoại hoặc email bất cứ lúc nào.",
-    icon: "phone",
+      "Có thắc mắc về lớp học, thanh toán hay hồ sơ, bạn nhắn cho admin ngay trên trang và theo dõi câu trả lời tại đó.",
+    icon: "chat",
   },
 ];

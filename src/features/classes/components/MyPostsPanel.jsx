@@ -635,6 +635,11 @@ export default function MyPostsPanel() {
                 <span className="font-semibold">Mã lớp {deleteTarget.classCode}</span> ({deleteTarget.subject}
                 )? Hành động này sẽ gỡ bài khỏi danh sách của bạn.
               </p>
+              {deleteTarget.promoCode && (
+                <p className="mt-2 text-sm text-emerald-700">
+                  Nếu lớp chưa học buổi nào, mã ưu đãi {deleteTarget.promoCode} được trả lại để dùng cho bài khác.
+                </p>
+              )}
             </div>
           </div>
           <div className="mt-5 flex justify-end gap-3">

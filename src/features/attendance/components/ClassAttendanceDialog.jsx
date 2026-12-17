@@ -847,7 +847,7 @@ const ClassAttendanceDialog = ({ open = true, classId, onClose, inline = false }
               )}
 
               {/* Active Session / Action Panel */}
-              {isPeriodOpen && viewerRole === "tutor" && (
+              {(isPeriodOpen || activeSession) && viewerRole === "tutor" && (
                 <div className="rounded-xl border-2 border-emerald-200 bg-gradient-to-br from-emerald-50/70 to-white p-5 shadow-xs">
                   <h3 className="flex items-center gap-2 text-sm font-bold text-emerald-950">
                     <Camera className="h-4 w-4 text-emerald-600" />
@@ -951,6 +951,15 @@ const ClassAttendanceDialog = ({ open = true, classId, onClose, inline = false }
                           {actionLoading && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
                           Gửi Check-out kết thúc buổi
                         </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setDisputeTarget(activeSession)}
+                          disabled={actionLoading}
+                          className="border-amber-200 text-amber-800 hover:bg-amber-50"
+                        >
+                          Không check-out được? Báo admin
+                        </Button>
                       </div>
                       {fileError && <p className="text-xs font-medium text-rose-600">{fileError}</p>}
                       {previewUrl && (
@@ -993,7 +1002,7 @@ const ClassAttendanceDialog = ({ open = true, classId, onClose, inline = false }
                 </div>
               )}
 
-              {isPeriodOpen && viewerRole === "poster" && (
+              {(isPeriodOpen || activeSession) && viewerRole === "poster" && (
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
                   <h3 className="flex items-center gap-2 text-sm font-bold text-emerald-950">
                     <CheckCircle2 className="h-4 w-4 text-emerald-600" />
