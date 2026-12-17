@@ -417,7 +417,7 @@ export default function MyPostsPanel() {
                   </div>
                   {item.invitedTutor.status === "invited" && (
                     <p className="mt-2 text-sm font-medium text-amber-700">
-                      Đã gửi lời mời — đang chờ gia sư phản hồi.
+                      Đã gửi lời mời — đang chờ gia sư phản hồi. Bạn chưa thể sửa bài cho tới khi gia sư trả lời.
                     </p>
                   )}
                   {item.invitedTutor.status === "selected" && (
@@ -545,7 +545,7 @@ export default function MyPostsPanel() {
 
             {(item.status === "open" || item.status === "expired") && !item.hasActiveApplications && (
               <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
-                {item.status === "open" && (
+                {item.status === "open" && item.invitedTutor?.status !== "invited" && (
                   <Button
                     type="button"
                     variant="outline"

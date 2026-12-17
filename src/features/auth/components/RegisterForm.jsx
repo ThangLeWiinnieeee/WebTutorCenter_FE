@@ -131,7 +131,7 @@ const RegisterForm = ({ onSubmit }) => {
               <Input
                 id="password"
                 type={showPassword ? "text" : "password"}
-                placeholder="Tối thiểu 6 ký tự"
+                placeholder="Tối thiểu 10 ký tự"
                 autoComplete="new-password"
                 className={`${fieldClass(errors.password)} pr-12`}
                 {...register("password")}

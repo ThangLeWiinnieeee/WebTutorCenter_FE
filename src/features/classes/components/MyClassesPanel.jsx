@@ -28,11 +28,14 @@ import { STATUS_META } from "@/features/classes/utils/applicationStatus";
 const PAGE_SIZE = 10;
 
 const FILTER_GROUPS = [
-  { key: "all", label: "Tất cả", apiStatus: "all" },
-  { key: "teaching", label: "Đang dạy", apiStatus: "approved" },
-  { key: "waiting", label: "Chờ xác nhận", apiStatus: "all", statuses: ["pending", "selected", "cancel_requested"] },
-  { key: "ended", label: "Đã kết thúc / Hủy", apiStatus: "all", statuses: ["rejected", "not_selected", "cancelled"] },
+  { key: "all", label: "Tất cả" },
+  { key: "teaching", label: "Đang dạy" },
+  { key: "waiting", label: "Chờ xử lý" },
+  { key: "ended", label: "Đã kết thúc / Hủy" },
 ];
+
+// Server lọc theo nhóm để số lượng và phân trang đúng
+const listParams = (page, group) => ({ page, limit: PAGE_SIZE, ...(group === "all" ? {} : { group }) });
 
 // Quản lý lớp học & điểm danh dành cho Gia sư (Trái: danh sách lớp 33%, Phải: bảng điểm danh 67%).
 export default function MyClassesPanel() {
@@ -47,11 +50,9 @@ export default function MyClassesPanel() {
   const [searchParams, setSearchParams] = useSearchParams();
   const attendanceSectionRef = useRef(null);
 
-  const currentGroup = FILTER_GROUPS.find((g) => g.key === activeGroup) || FILTER_GROUPS[0];
-
   useEffect(() => {
-    dispatch(fetchMyClassesThunk({ page, limit: PAGE_SIZE, status: currentGroup.apiStatus }));
-  }, [dispatch, page, currentGroup.apiStatus]);
+    dispatch(fetchMyClassesThunk(listParams(page, activeGroup)));
+  }, [dispatch, page, activeGroup]);
 
   useEffect(() => {
     const payment = searchParams.get("payment");
@@ -72,24 +73,19 @@ export default function MyClassesPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const visibleClasses = useMemo(() => {
-    if (!currentGroup.statuses) return myClasses;
-    return myClasses.filter((app) => currentGroup.statuses.includes(app.status));
-  }, [myClasses, currentGroup.statuses]);
-
   // Ngầm định chọn lớp đầu tiên đã mở khóa khi vào trang
   useEffect(() => {
     if (loadingMyClasses) return;
-    if (visibleClasses.length === 0) {
+    if (myClasses.length === 0) {
       setAttendanceApp(null);
       return;
     }
-    const unlockedList = visibleClasses.filter((app) => Boolean(app.isUnlocked));
+    const unlockedList = myClasses.filter((app) => Boolean(app.isUnlocked));
     const stillValid = unlockedList.find((app) => app.id === attendanceApp?.id);
     if (!stillValid) {
       setAttendanceApp(unlockedList[0] || null);
     }
-  }, [visibleClasses, loadingMyClasses, attendanceApp?.id]);
+  }, [myClasses, loadingMyClasses, attendanceApp?.id]);
 
   const handleGroupChange = (groupKey) => {
     setActiveGroup(groupKey);
@@ -111,12 +107,6 @@ export default function MyClassesPanel() {
   };
 
   const counts = myClassesCounts || {};
-  const groupCounts = {
-    all: counts.all ?? 0,
-    teaching: counts.approved ?? 0,
-    waiting: (counts.pending ?? 0) + (counts.selected ?? 0) + (counts.cancel_requested ?? 0),
-    ended: (counts.rejected ?? 0) + (counts.not_selected ?? 0) + (counts.cancelled ?? 0),
-  };
   const totalPages = myClassesPagination?.totalPages || 1;
 
   const skeletonItems = useMemo(
@@ -126,10 +116,16 @@ export default function MyClassesPanel() {
 
   useEffect(() => {
     AOS.refreshHard();
-  }, [loadingMyClasses, visibleClasses.length]);
+  }, [loadingMyClasses, myClasses.length]);
 
   const getClassDisplayStatus = (application) => {
     const classItem = application.classItem || {};
+    if (classItem.isRemoved) {
+      return {
+        label: "Đã bị gỡ",
+        className: "border-rose-200 bg-rose-50 text-rose-700",
+      };
+    }
     if (classItem.status === "completed") {
       return {
         label: "Đã kết thúc",
@@ -174,7 +170,7 @@ export default function MyClassesPanel() {
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => dispatch(fetchMyClassesThunk({ page, limit: PAGE_SIZE, status: currentGroup.apiStatus }))}
+          onClick={() => dispatch(fetchMyClassesThunk(listParams(page, activeGroup)))}
           disabled={loadingMyClasses}
           className="h-9 rounded-lg border-slate-200 text-slate-600 hover:bg-slate-50"
         >
@@ -204,7 +200,7 @@ export default function MyClassesPanel() {
                   isActive ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
                 }`}
               >
-                {groupCounts[group.key] ?? 0}
+                {counts[group.key] ?? 0}
               </span>
             </button>
           );
@@ -224,14 +220,14 @@ export default function MyClassesPanel() {
       )}
 
       {/* Error */}
-      {!loadingMyClasses && error && visibleClasses.length === 0 && (
+      {!loadingMyClasses && error && myClasses.length === 0 && (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-6 py-5 text-sm text-rose-700 shadow-xs">
           {error}
         </div>
       )}
 
       {/* Empty State */}
-      {!loadingMyClasses && !error && visibleClasses.length === 0 && (
+      {!loadingMyClasses && !error && myClasses.length === 0 && (
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center shadow-xs">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
             <Inbox className="h-7 w-7" />
@@ -252,11 +248,11 @@ export default function MyClassesPanel() {
       )}
 
       {/* Split Layout: Left 33% (4 cols) = Class Cards, Right 67% (8 cols) = Attendance Workspace */}
-      {!loadingMyClasses && visibleClasses.length > 0 && (
+      {!loadingMyClasses && myClasses.length > 0 && (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Left: Class Cards */}
           <div className="space-y-3 lg:col-span-4">
-            {visibleClasses.map((application) => {
+            {myClasses.map((application) => {
               const classItem = application.classItem || {};
               const isUnlocked = Boolean(application.isUnlocked);
               const needsFeePayment = Boolean(application.needsFeePayment);
@@ -414,11 +410,11 @@ export default function MyClassesPanel() {
         onClose={() => setSelected(null)}
         onCancelled={() => {
           setSelected(null);
-          dispatch(fetchMyClassesThunk({ page, limit: PAGE_SIZE, status: currentGroup.apiStatus }));
+          dispatch(fetchMyClassesThunk(listParams(page, activeGroup)));
         }}
         onCompleted={() => {
           setSelected(null);
-          dispatch(fetchMyClassesThunk({ page, limit: PAGE_SIZE, status: currentGroup.apiStatus }));
+          dispatch(fetchMyClassesThunk(listParams(page, activeGroup)));
         }}
       />
     </div>

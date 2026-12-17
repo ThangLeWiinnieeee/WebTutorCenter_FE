@@ -282,7 +282,7 @@ const FindTutorRequestFormContent = ({ pricingConfig, editClass = null, invitedT
   // Gửi thông tin lớp để lấy báo giá học phí.
   const onQuote = async (values) => {
     if (!requireAuth()) return;
-    const result = await dispatch(quoteClassThunk(values));
+    const result = await dispatch(quoteClassThunk(isEdit ? { ...values, classId: editClass.id } : values));
     if (result.error) toast.error(result.payload || "Không thể tính học phí");
   };
 
@@ -322,13 +322,14 @@ const FindTutorRequestFormContent = ({ pricingConfig, editClass = null, invitedT
     }
   };
 
-  // Lưu thay đổi khi đang ở chế độ sửa bài đăng.
-  const onUpdate = async (values) => {
+  // Lưu bài đang sửa sau khi người đăng đã xem học phí mới.
+  const onUpdate = async () => {
     setSaving(true);
-    const result = await dispatch(updateClassThunk({ id: editClass.id, payload: values }));
+    const result = await dispatch(updateClassThunk({ id: editClass.id, payload: form.getValues() }));
     setSaving(false);
     if (!result.error) {
       toast.success("Cập nhật bài đăng thành công");
+      dispatch(clearClassFlow());
       navigate(`/classes/${editClass.id}`);
     } else {
       toast.error(result.payload || "Cập nhật bài đăng thất bại");
@@ -365,10 +366,7 @@ const FindTutorRequestFormContent = ({ pricingConfig, editClass = null, invitedT
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="min-w-0 space-y-5 lg:col-span-9">
             {!quote && (
-              <form
-                className="space-y-5"
-                onSubmit={form.handleSubmit(isEdit ? onUpdate : onQuote, scrollToFirstError)}
-              >
+              <form className="space-y-5" onSubmit={form.handleSubmit(onQuote, scrollToFirstError)}>
                 <div data-aos="fade-up" data-aos-delay="80">
                   <ClassInfoSection
                     form={form}
@@ -437,15 +435,9 @@ const FindTutorRequestFormContent = ({ pricingConfig, editClass = null, invitedT
                   <Button
                     type="submit"
                     className="h-12 w-full rounded-xl bg-emerald-600 text-base font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-700"
-                    disabled={isEdit ? saving : loadingQuote}
+                    disabled={loadingQuote}
                   >
-                    {isEdit
-                      ? saving
-                        ? "Đang lưu..."
-                        : "Lưu thay đổi"
-                      : loadingQuote
-                        ? "Đang xử lý..."
-                        : "Xem báo giá & xác nhận"}
+                    {loadingQuote ? "Đang xử lý..." : "Xem báo giá & xác nhận"}
                   </Button>
                 </section>
               </form>
@@ -458,9 +450,10 @@ const FindTutorRequestFormContent = ({ pricingConfig, editClass = null, invitedT
                   errors={errors}
                   quote={quote}
                   isInvite={isInvite}
-                  creating={creating}
+                  editClass={editClass}
+                  creating={creating || saving}
                   onBack={() => dispatch(clearClassFlow())}
-                  onCreate={onCreate}
+                  onCreate={isEdit ? onUpdate : onCreate}
                   promo={{
                     appliedPromo,
                     promoError,
@@ -500,7 +493,7 @@ const FindTutorRequestFormContent = ({ pricingConfig, editClass = null, invitedT
                     "Gia sư chất lượng, được kiểm duyệt kỹ càng",
                     "Kết nối nhanh chóng, hỗ trợ 24/7",
                     "Miễn phí tìm gia sư, không thu phí phụ huynh",
-                    "Đổi gia sư nếu chưa phù hợp",
+                    "Bài đăng tự mở lại để tìm gia sư mới nếu gia sư xin nghỉ",
                     "Bảo mật thông tin tuyệt đối",
                   ].map((text) => (
                     <li key={text} className="flex items-start gap-2.5 text-sm text-slate-700">
