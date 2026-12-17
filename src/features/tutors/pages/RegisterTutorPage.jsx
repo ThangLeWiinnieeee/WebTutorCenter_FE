@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { CheckCircle2, GraduationCap, LogIn, Clock, Loader2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, GraduationCap, LogIn, Clock, Loader2 } from "lucide-react";
 
 import useAuth from "@/features/auth/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -139,6 +139,21 @@ const RegisterTutorPage = () => {
         <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
           Hồ sơ của bạn sẽ được admin xét duyệt trước khi kích hoạt. Thời gian xét duyệt từ 1–3 ngày làm việc.
         </div>
+        {profile?.status === "rejected" && (
+          <div
+            role="alert"
+            className="mt-3 flex gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3"
+          >
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-500" />
+            <div className="text-sm text-rose-700">
+              <p className="font-medium">Hồ sơ trước của bạn đã bị từ chối</p>
+              <p>Lý do: {profile.rejectionReason}</p>
+              <p className="mt-1">
+                Thông tin cũ đã được điền sẵn. Vui lòng chỉnh sửa theo góp ý, quét lại CCCD rồi nộp lại.
+              </p>
+            </div>
+          </div>
+        )}
       </div>
 
       <div

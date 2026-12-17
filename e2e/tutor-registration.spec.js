@@ -30,4 +30,38 @@ test.describe("Luồng đăng ký làm gia sư (Tutor Registration Workflow)", (
 
     await page.screenshot({ path: "screenshots/tutor-02-form-dang-ky-gia-su.png" });
   });
+
+  test("Hồ sơ bị từ chối: hiện lý do, điền sẵn thông tin cũ và bỏ môn admin đã tắt", async ({ page }) => {
+    await setupApiMocks(page, { userType: "student" });
+    await page.route("**/api/subjects**", (route) =>
+      route.fulfill({ json: { success: true, data: { subjects: ["Toán", "Vật lý"] } } }),
+    );
+    await page.route("**/api/tutors/profile", (route) =>
+      route.fulfill({
+        json: {
+          success: true,
+          data: {
+            tutor: {
+              id: "tutor-1",
+              status: "rejected",
+              rejectionReason: "Ảnh bằng cấp bị mờ",
+              phone: "0912345678",
+              schoolName: "Đại học Bách Khoa",
+              bio: "Tôi có 3 năm dạy Toán cấp 3",
+              occupationStatus: "graduated",
+              graduationYear: 2022,
+              subjects: ["Toán", "Môn đã tắt"],
+            },
+          },
+        },
+      }),
+    );
+
+    await page.goto("/register-tutor");
+
+    await expect(page.getByText("Lý do: Ảnh bằng cấp bị mờ")).toBeVisible({ timeout: 10000 });
+    await expect(page.getByPlaceholder("VD: 0912345678")).toHaveValue("0912345678");
+    await expect(page.locator("textarea[name=bio]")).toHaveValue("Tôi có 3 năm dạy Toán cấp 3");
+    await expect(page.getByText("Đã chọn: 1 môn")).toBeVisible();
+  });
 });
