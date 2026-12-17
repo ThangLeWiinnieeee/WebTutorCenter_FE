@@ -34,10 +34,10 @@ import {
   fetchMyPostsThunk,
 } from "@/features/classes/store/classThunks";
 import {
-  completionRequirementHint,
   formatDateTime,
   formatPrice,
   formatStudentGender,
+  requiredSessionCount,
 } from "@/features/classes/utils/classFormatters";
 import { CLASS_STATUS_META } from "@/features/classes/utils/classStatus";
 import Pagination from "@/components/shared/Pagination";
@@ -45,6 +45,8 @@ import ClassApplicantsDialog from "@/features/classes/components/ClassApplicants
 import { OCCUPATION_STATUS_LABEL, GENDER_LABEL } from "@/features/tutors/constants";
 import ReviewDialog from "@/features/reviews/components/ReviewDialog";
 import ClassAttendanceDialog from "@/features/attendance/components/ClassAttendanceDialog";
+import { ATTENDANCE_SESSION_UPDATED_EVENT } from "@/features/attendance/constants/attendanceDisplay";
+import { connectSocket } from "@/services/socket";
 
 const PAGE_SIZE = 5;
 
@@ -135,7 +137,19 @@ export default function MyPostsPanel() {
   };
 
   useEffect(() => {
-    dispatch(fetchMyPostsThunk({ page, limit: PAGE_SIZE }));
+    const loadPosts = () => dispatch(fetchMyPostsThunk({ page, limit: PAGE_SIZE }));
+    loadPosts();
+
+    // Realtime: gia sư vừa đóng phí hoặc một buổi học đổi trạng thái → các nút của lớp phải đổi theo.
+    // connectSocket (không phải getSocket): effect này có thể chạy trước ChatSocketProvider.
+    const socket = connectSocket();
+    if (!socket) return undefined;
+    socket.on("class:fee_paid", loadPosts);
+    socket.on(ATTENDANCE_SESSION_UPDATED_EVENT, loadPosts);
+    return () => {
+      socket.off("class:fee_paid", loadPosts);
+      socket.off(ATTENDANCE_SESSION_UPDATED_EVENT, loadPosts);
+    };
   }, [dispatch, page]);
 
   const totalPages = myPostsPagination?.totalPages || 1;
@@ -430,15 +444,22 @@ export default function MyPostsPanel() {
 
             {item.status === "matched" && item.matchedTutor?.phone !== null && (
               <div className="mt-3 flex flex-wrap items-center gap-2.5 border-t border-slate-100 pt-3">
-                <Button
-                  type="button"
-                  onClick={(e) => openAttendance(e, item)}
-                  className="h-9 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700"
-                >
-                  <ClipboardCheck className="mr-2 h-4 w-4" />
-                  Điểm danh buổi học
-                </Button>
-                {item.completedByPoster ? (
+                {/* Đang xin hủy mà chưa có buổi hợp lệ nào thì có thể chưa đóng phí → mở điểm danh chỉ gặp lỗi. */}
+                {(item.matchedTutor || item.validSessionCount > 0) && (
+                  <Button
+                    type="button"
+                    onClick={(e) => openAttendance(e, item)}
+                    className="h-9 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700"
+                  >
+                    <ClipboardCheck className="mr-2 h-4 w-4" />
+                    Điểm danh buổi học
+                  </Button>
+                )}
+                {!item.matchedTutor ? (
+                  <p className="text-sm font-medium text-amber-700">
+                    Gia sư đang xin hủy lớp — đang chờ admin xử lý.
+                  </p>
+                ) : item.completedByPoster ? (
                   <p className="text-sm font-medium text-amber-600">
                     Bạn đã xác nhận hoàn thành — đang chờ gia sư xác nhận.
                   </p>
@@ -446,8 +467,7 @@ export default function MyPostsPanel() {
                   <Button
                     type="button"
                     onClick={(e) => handleComplete(e, item.id)}
-                    disabled={completingId === item.id}
-                    title={completionRequirementHint(item)}
+                    disabled={completingId === item.id || item.validSessionCount < requiredSessionCount(item)}
                     className="h-9 rounded-lg bg-violet-600 px-4 text-sm font-semibold text-white hover:bg-violet-700"
                   >
                     {completingId === item.id ? (
@@ -457,6 +477,12 @@ export default function MyPostsPanel() {
                     )}
                     Xác nhận đã hoàn thành
                   </Button>
+                )}
+                {item.matchedTutor && item.validSessionCount < requiredSessionCount(item) && (
+                  <p className="text-sm text-slate-500">
+                    Đã có {item.validSessionCount}/{requiredSessionCount(item)} buổi hợp lệ, đủ buổi mới xác
+                    nhận được.
+                  </p>
                 )}
               </div>
             )}
