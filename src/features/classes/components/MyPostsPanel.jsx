@@ -356,13 +356,14 @@ export default function MyPostsPanel() {
                     )}
                     <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-800">
                       <Phone className="h-3.5 w-3.5 text-emerald-600" />
-                      {item.matchedTutor.phone || "Chưa cập nhật số điện thoại"}
+                      {item.matchedTutor.phone || "SĐT sẽ hiển thị sau khi gia sư hoàn tất phí nhận lớp"}
                     </p>
                   </div>
                 </div>
                 <p className="mt-2 text-xs text-slate-500">
-                  Admin đã duyệt gia sư này cho bài đăng của bạn. Bạn có thể liên hệ trực tiếp với gia sư qua
-                  số điện thoại trên.
+                  Admin đã duyệt gia sư này cho bài đăng của bạn.
+                  {item.matchedTutor.phone &&
+                    " Bạn có thể liên hệ trực tiếp với gia sư qua số điện thoại trên."}
                 </p>
               </div>
             )}
