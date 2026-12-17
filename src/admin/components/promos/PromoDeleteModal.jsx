@@ -5,7 +5,7 @@ const PromoDeleteModal = ({ promo, onClose, onConfirm, loading }) => (
   <ConfirmDeleteModal
     open={Boolean(promo)}
     title="Xóa mã ưu đãi"
-    description="Mã sẽ bị xóa vĩnh viễn khỏi hệ thống. Nếu chỉ muốn tạm dừng, hãy dùng nút bật/tắt."
+    description="Mã sẽ được chuyển vào thùng rác, có thể khôi phục. Nếu chỉ muốn tạm dừng, hãy dùng nút bật/tắt."
     confirmLabel="Xóa mã"
     onClose={onClose}
     onConfirm={onConfirm}

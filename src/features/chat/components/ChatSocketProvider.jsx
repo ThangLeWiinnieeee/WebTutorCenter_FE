@@ -9,6 +9,7 @@ import {
   socketConversationUpserted,
 } from "@/features/chat/store/chatSlice";
 import { markConversationReadThunk } from "@/features/chat/store/chatThunks";
+import { getUserInfoThunk } from "@/features/auth/store/authThunks";
 
 // Quản lý vòng đời 1 kết nối socket theo phiên đăng nhập và đẩy sự kiện realtime
 // vào Redux. Render trong suốt (trả về children).
@@ -52,6 +53,11 @@ const ChatSocketProvider = ({ children }) => {
     // Nhận hội thoại mới/được cập nhật từ socket.
     const onConversation = (payload) => dispatch(socketConversationUpserted(payload));
 
+    // Admin đổi vai trò (vd duyệt làm gia sư) → tải lại user để menu/trang mới mở ngay. Token cũ đã bị
+    // BE vô hiệu nên axiosInstance tự lấy token mang vai trò mới.
+    const onRoleChanged = () => dispatch(getUserInfoThunk());
+
+    socket.on("user:role_changed", onRoleChanged);
     socket.on("chat:message", onMessage);
     socket.on("chat:read", onRead);
     socket.on("chat:conversation", onConversation);
@@ -59,6 +65,7 @@ const ChatSocketProvider = ({ children }) => {
     return () => {
       const s = getSocket();
       if (s) {
+        s.off("user:role_changed", onRoleChanged);
         s.off("chat:message", onMessage);
         s.off("chat:read", onRead);
         s.off("chat:conversation", onConversation);

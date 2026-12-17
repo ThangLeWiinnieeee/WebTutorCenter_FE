@@ -110,3 +110,36 @@ test("Trang chủ: bảng tháng dùng số liệu tháng, phần giới thiệu
   await expect(page.getByRole("heading", { name: /Tại sao chọn WebTutorCenter/i })).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "Tìm gia sư trong 4 bước" })).toBeVisible();
 });
+
+test("Lớp của tôi: tab lọc ở server, lớp bị gỡ không còn nút hủy", async ({ page }) => {
+  await loginTutor(page);
+  const application = (id, status, fields) => ({
+    id,
+    status,
+    classItem: { ...mockClasses[0], id: `class-${id}`, status: "matched", ...fields },
+  });
+  const groups = [];
+  await page.route("**/api/classes/mine**", (route) => {
+    const group = new URL(route.request().url()).searchParams.get("group");
+    groups.push(group);
+    const all = [
+      application("a1", "selected", { classCode: "CLS-WAIT", status: "open" }),
+      application("a2", "approved", { classCode: "CLS-GONE", isRemoved: true }),
+    ];
+    return json({
+      applications: group === "waiting" ? all.slice(0, 1) : all,
+      counts: { all: 2, teaching: 0, waiting: 1, ended: 1 },
+      pagination: { page: 1, totalPages: 1, totalItems: 2 },
+    })(route);
+  });
+
+  await page.goto("/my-classes");
+  await expect(page.getByText("Đã bị gỡ")).toBeVisible({ timeout: 10000 });
+  await page.getByRole("button", { name: "Chi tiết" }).nth(1).click();
+  await expect(page.getByRole("button", { name: /^(Hủy|Xin hủy)/ })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: /Chờ xử lý/ }).click();
+  await expect(page.getByText("Đã bị gỡ")).toHaveCount(0);
+  expect(groups).toContain("waiting");
+});

@@ -36,6 +36,8 @@ import { ORIGIN_META, STATUS_META } from "@/features/classes/utils/applicationSt
 import { cancelApplicationThunk, completeClassThunk } from "@/features/classes/store/classThunks";
 import ClassAttendanceDialog from "@/features/attendance/components/ClassAttendanceDialog";
 import paymentService from "@/features/payments/services/paymentService";
+import voucherService from "@/features/vouchers/services/voucherService";
+import classService from "@/features/classes/services/classService";
 
 // Hộp thoại chi tiết đơn nhận lớp của gia sư: xem thông tin, xin hủy, xác nhận hoàn thành.
 const MyClassDetailDialog = ({ open, application, onClose, onCancelled, onCompleted }) => {
@@ -48,6 +50,8 @@ const MyClassDetailDialog = ({ open, application, onClose, onCancelled, onComple
   const [providers, setProviders] = useState([]);
   const [loadingProviders, setLoadingProviders] = useState(false);
   const [payingProvider, setPayingProvider] = useState(null);
+  const [vouchers, setVouchers] = useState([]);
+  const [voucher, setVoucher] = useState(null); // { code, finalAmount } đã được BE kiểm tra
   const [showAttendance, setShowAttendance] = useState(false);
 
   if (!open || !application) return null;
@@ -62,7 +66,10 @@ const MyClassDetailDialog = ({ open, application, onClose, onCancelled, onComple
   const StatusIcon = status.icon;
   const origin = ORIGIN_META[application.origin] || ORIGIN_META.apply;
   const OriginIcon = origin.icon;
-  const canCancel = application.status === "pending" || application.status === "approved";
+  const canCancel =
+    ["pending", "selected", "approved"].includes(application.status) &&
+    classItem.status !== "completed" &&
+    !classItem.isRemoved;
   // Gia sư chỉ xác nhận hoàn thành sau khi đã mở khóa (đã trả phí) và lớp đã ghép (matched)
   const canComplete = isUnlocked && classItem.status === "matched";
   const classCompleted = classItem.status === "completed";
@@ -78,6 +85,11 @@ const MyClassDetailDialog = ({ open, application, onClose, onCancelled, onComple
   // Mở bảng chọn cổng thanh toán (nạp danh sách cổng đã cấu hình lần đầu).
   const openProviderPicker = async () => {
     setShowProviderPicker(true);
+    setVoucher(null);
+    voucherService
+      .getMyVouchers({ page: 1, limit: 50 })
+      .then((res) => setVouchers((res.data?.data?.vouchers || []).filter((v) => v.status === "active")))
+      .catch(() => setVouchers([]));
     if (providers.length > 0 || loadingProviders) return;
     setLoadingProviders(true);
     try {
@@ -90,11 +102,23 @@ const MyClassDetailDialog = ({ open, application, onClose, onCancelled, onComple
     }
   };
 
+  // Chọn voucher → lấy số tiền còn phải trả từ BE.
+  const handleSelectVoucher = async (code) => {
+    setVoucher(null);
+    if (!code) return;
+    try {
+      const res = await classService.validatePromo(code, feeAmount);
+      setVoucher(res.data.data);
+    } catch {
+      // axiosInstance đã toast lý do; giữ nguyên mức phí gốc
+    }
+  };
+
   // Chọn 1 cổng → khởi tạo thanh toán → rời SPA sang cổng. Lỗi 4xx đã được axiosInstance toast.
   const handlePay = async (providerKey) => {
     setPayingProvider(providerKey);
     try {
-      const res = await paymentService.initiateClassFee(application.id, providerKey);
+      const res = await paymentService.initiateClassFee(application.id, providerKey, voucher?.code);
       const url = res.data?.data?.paymentUrl;
       if (url) window.location.href = url;
       else setPayingProvider(null);
@@ -362,7 +386,7 @@ const MyClassDetailDialog = ({ open, application, onClose, onCancelled, onComple
         {showCancelForm ? (
           <div className="space-y-3">
             <p className="text-sm font-medium text-slate-700">
-              {application.status === "approved"
+              {application.status === "approved" && application.feePaid
                 ? "Nêu lý do xin hủy lớp đã nhận (cần admin duyệt):"
                 : "Nêu lý do hủy đơn:"}
             </p>
@@ -400,8 +424,29 @@ const MyClassDetailDialog = ({ open, application, onClose, onCancelled, onComple
           <div className="space-y-3">
             <p className="text-sm font-medium text-slate-700">
               Chọn cổng thanh toán phí nhận lớp{" "}
-              <span className="font-semibold text-emerald-700">{formatPrice(feeAmount)}</span>:
+              <span className="font-semibold text-emerald-700">
+                {formatPrice(voucher?.finalAmount ?? feeAmount)}
+              </span>
+              {voucher && <span className="ml-1 text-slate-400 line-through">{formatPrice(feeAmount)}</span>}:
             </p>
+            {vouchers.length > 0 && (
+              <label className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+                Mã giảm giá của bạn
+                <select
+                  value={voucher?.code ?? ""}
+                  onChange={(e) => handleSelectVoucher(e.target.value)}
+                  disabled={Boolean(payingProvider)}
+                  className="h-9 rounded-md border border-slate-300 bg-white px-2 text-sm"
+                >
+                  <option value="">Không dùng mã</option>
+                  {vouchers.map((v) => (
+                    <option key={v.id} value={v.code}>
+                      {v.code}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             {loadingProviders ? (
               <p className="text-sm text-slate-500">Đang tải cổng thanh toán...</p>
             ) : providers.length === 0 ? (

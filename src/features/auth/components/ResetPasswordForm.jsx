@@ -91,7 +91,7 @@ const ResetPasswordForm = ({ email, onSubmit, serverError }) => {
               <Input
                 id="newPassword"
                 type={showNewPassword ? "text" : "password"}
-                placeholder="Tối thiểu 6 ký tự"
+                placeholder="Tối thiểu 10 ký tự"
                 autoComplete="new-password"
                 className={fieldClass(errors.newPassword)}
                 {...register("newPassword")}
