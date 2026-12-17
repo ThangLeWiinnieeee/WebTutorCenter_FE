@@ -420,7 +420,15 @@ export default function MyPostsPanel() {
                 </div>
               )}
 
-            {item.status === "matched" && (
+            {/* BE chỉ trả SĐT gia sư đã ghép khi đã đóng phí nhận lớp → phone null nghĩa là chưa đóng phí. */}
+            {item.status === "matched" && item.matchedTutor?.phone === null && (
+              <p className="mt-3 flex items-center gap-2 border-t border-slate-100 pt-3 text-sm font-medium text-amber-700">
+                <Clock3 className="h-4 w-4 shrink-0" />
+                Đang chờ gia sư đóng phí nhận lớp. Sau đó bạn mới có thể điểm danh và xác nhận hoàn thành.
+              </p>
+            )}
+
+            {item.status === "matched" && item.matchedTutor?.phone !== null && (
               <div className="mt-3 flex flex-wrap items-center gap-2.5 border-t border-slate-100 pt-3">
                 <Button
                   type="button"
