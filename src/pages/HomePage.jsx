@@ -9,16 +9,21 @@ import TopThisMonthTutors from "@/features/tutors/components/TopThisMonthTutors"
 import IntroSections from "@/components/home/IntroSections";
 import HomeCTA from "@/components/home/HomeCTA";
 import FloatingContactBar from "@/components/shared/FloatingContactBar";
-import { getTopTutorsThunk, getNewTutorsThunk } from "@/features/tutors/store/tutorThunks";
+import {
+  getTopTutorsThunk,
+  getTopTutorsThisMonthThunk,
+  getNewTutorsThunk,
+} from "@/features/tutors/store/tutorThunks";
 
 // Trang chủ: hero tìm kiếm, gia sư nổi bật, gia sư mới và các khối giới thiệu.
 export default function HomePage() {
   const dispatch = useDispatch();
-  const { topTutors, newTutors, loading } = useSelector((state) => state.tutors);
+  const { topTutors, topTutorsThisMonth, newTutors, loading } = useSelector((state) => state.tutors);
 
   useEffect(() => {
     // Fetch top 10 tutors by totalClassesAccepted
     dispatch(getTopTutorsThunk(10));
+    dispatch(getTopTutorsThisMonthThunk(10));
     // Fetch newest tutors (past 30 days)
     dispatch(getNewTutorsThunk({ days: 30, limit: 10 }));
   }, [dispatch]);
@@ -92,7 +97,7 @@ export default function HomePage() {
 
           {/* Sidebar - Right side */}
           <div className="md:col-span-1" data-aos="fade-left">
-            <TopThisMonthTutors tutors={topTutors.slice(0, 10)} />
+            <TopThisMonthTutors tutors={topTutorsThisMonth} />
           </div>
         </div>
       </section>
