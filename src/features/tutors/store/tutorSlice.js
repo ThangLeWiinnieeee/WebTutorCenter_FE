@@ -190,8 +190,9 @@ const tutorSlice = createSlice({
         state.error = action.payload;
       });
 
-    // Thứ tự /tutors cá nhân hóa theo tài khoản → hết phiên thì xóa để người sau không thấy
+    // Hồ sơ gia sư và thứ tự /tutors là của riêng tài khoản → hết phiên thì xóa để người sau không thấy
     builder.addMatcher(isAnyOf(logoutThunk.fulfilled, logoutThunk.rejected, clearCredentials), (state) => {
+      state.profile = null;
       state.searchResults = [];
       state.totalResults = 0;
       state.searchRequestId = null;

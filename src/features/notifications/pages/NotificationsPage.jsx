@@ -82,6 +82,7 @@ const DEFAULT_NOTIFICATION_ICON = { icon: Bell, className: "bg-slate-100 text-sl
 
 // Bảng điều hướng: loại thông báo nào bấm vào thì mở trang nào.
 const NOTIFICATION_LINK = {
+  TUTOR_REJECTED: { to: "/register-tutor", label: "Sửa và nộp lại hồ sơ" },
   CLASS_APPLICATION_PENDING: { to: "/my-posts", label: "Xem bài đăng của tôi" },
   CLASS_SELECTION_REMINDER: { to: "/my-posts", label: "Chọn gia sư ngay" },
   CLASS_MATCHED: { to: "/my-posts", label: "Xem bài đăng của tôi" },

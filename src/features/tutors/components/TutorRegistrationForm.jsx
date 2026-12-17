@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, GraduationCap, BookOpen, MapPin, User2, CalendarClock, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
+import { tutorProfileToFormValues } from "@/features/profile/schemas/tutorProfileEditSchema";
 import { tutorSchema } from "@/features/tutors/schemas/tutorSchema";
 import { scrollToFirstError } from "@/lib/formErrors";
 import { registerTutorThunk } from "@/features/tutors/store/tutorThunks";
@@ -37,28 +38,21 @@ const SectionTitle = ({ icon: Icon, title }) => (
 // Form đăng ký làm gia sư: thông tin cá nhân, môn dạy, khu vực, lịch rảnh và giấy tờ.
 const TutorRegistrationForm = ({ onSuccess }) => {
   const dispatch = useDispatch();
-  const { loading, verifyingCccd } = useSelector((state) => state.tutors);
+  const { loading, verifyingCccd, profile } = useSelector((state) => state.tutors);
   const { subjects: subjectOptions } = useSubjects();
 
   const form = useForm({
     resolver: zodResolver(tutorSchema),
+    // Hồ sơ bị từ chối thì điền sẵn thông tin cũ; riêng CCCD phải quét lại để có biên nhận mới.
     defaultValues: {
-      phone: "",
-      subjects: [],
-      occupationStatus: "",
-      teachingAreas: { province: 0, districts: [] },
-      currentArea: { province: 0, district: 0 },
-      schoolName: "",
-      graduationYear: null,
-      bio: "",
-      availability: [],
+      ...tutorProfileToFormValues(profile),
+      schoolName: profile?.schoolName ?? "",
       cccdFrontImage: "",
       cccdBackImage: "",
       cccdVerificationReceipt: "",
-      studentCardFrontImage: "",
-      studentCardBackImage: "",
-      certificateImages: [],
-      publicCertificateImages: [],
+      studentCardFrontImage: profile?.studentCardFrontImage ?? "",
+      studentCardBackImage: profile?.studentCardBackImage ?? "",
+      certificateImages: profile?.certificateImages ?? [],
     },
   });
 
@@ -79,6 +73,14 @@ const TutorRegistrationForm = ({ onSuccess }) => {
       form.setValue("studentCardBackImage", "");
     }
   }, [occupationStatus, form]);
+
+  // Bỏ môn cũ mà admin đã tắt: môn đó không còn trong danh sách nên người dùng không thể tự bỏ chọn.
+  useEffect(() => {
+    if (subjectOptions.length === 0) return;
+    const selected = form.getValues("subjects");
+    const active = selected.filter((subject) => subjectOptions.includes(subject));
+    if (active.length < selected.length) form.setValue("subjects", active);
+  }, [subjectOptions, form]);
 
   // Gửi hồ sơ đăng ký gia sư lên server.
   const onSubmit = async (data) => {
