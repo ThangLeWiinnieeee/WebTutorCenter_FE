@@ -51,6 +51,7 @@ test.describe("Luồng đăng ký làm gia sư (Tutor Registration Workflow)", (
               occupationStatus: "graduated",
               graduationYear: 2022,
               subjects: ["Toán", "Môn đã tắt"],
+              cccdFrontImage: "https://example.com/front.jpg",
             },
           },
         },
@@ -63,5 +64,9 @@ test.describe("Luồng đăng ký làm gia sư (Tutor Registration Workflow)", (
     await expect(page.getByPlaceholder("VD: 0912345678")).toHaveValue("0912345678");
     await expect(page.locator("textarea[name=bio]")).toHaveValue("Tôi có 3 năm dạy Toán cấp 3");
     await expect(page.getByText("Đã chọn: 1 môn")).toBeVisible();
+    // Không còn bước quét CCCD: chỉ tải ảnh hai mặt, ảnh cũ được giữ lại
+    await expect(page.getByRole("img", { name: "CCCD mặt trước" })).toBeVisible();
+    await expect(page.getByText("CCCD mặt sau")).toBeVisible();
+    await expect(page.getByRole("button", { name: /quét/i })).toHaveCount(0);
   });
 });
