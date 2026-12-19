@@ -149,7 +149,7 @@ const RegisterTutorPage = () => {
               <p className="font-medium">Hồ sơ trước của bạn đã bị từ chối</p>
               <p>Lý do: {profile.rejectionReason}</p>
               <p className="mt-1">
-                Thông tin cũ đã được điền sẵn. Vui lòng chỉnh sửa theo góp ý, quét lại CCCD rồi nộp lại.
+                Thông tin cũ đã được điền sẵn. Vui lòng chỉnh sửa theo góp ý rồi nộp lại.
               </p>
             </div>
           </div>

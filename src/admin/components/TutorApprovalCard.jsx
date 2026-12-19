@@ -79,13 +79,7 @@ const CCCD_DECISION_META = {
 };
 
 const CccdVerificationSummary = ({ verification }) => {
-  if (!verification) {
-    return (
-      <div className="mb-4 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-500">
-        Hồ sơ cũ chưa có kết quả quét CCCD tự động.
-      </div>
-    );
-  }
+  if (!verification) return null;
 
   const meta = CCCD_DECISION_META[verification.decision] || {
     label: verification.decision,
