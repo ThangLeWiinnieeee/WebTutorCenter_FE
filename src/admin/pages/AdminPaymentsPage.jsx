@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { CheckCircle2, Clock, CreditCard, Inbox, ListChecks, RefreshCw, Wallet, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import Modal from "@/components/shared/Modal";
 import Pagination from "@/components/shared/Pagination";
 import adminService from "@/admin/services/adminService";
 import { formatNumber, formatVnd } from "@/admin/utils/statsFormat";
@@ -25,6 +26,7 @@ const STATUS_TABS = [
   { value: "success", label: "Thành công" },
   { value: "failed", label: "Thất bại" },
   { value: "pending", label: "Đang xử lý" },
+  { value: "refund_due", label: "Cần hoàn cọc" },
 ];
 
 const PROVIDERS = [
@@ -57,6 +59,8 @@ export default function AdminPaymentsPage() {
   const [status, setStatus] = useState("all");
   const [provider, setProvider] = useState("all");
   const [page, setPage] = useState(1);
+  const [refundTarget, setRefundTarget] = useState(null);
+  const [refunding, setRefunding] = useState(false);
 
   // Tải danh sách thanh toán theo bộ lọc hiện tại.
   const load = async () => {
@@ -75,6 +79,19 @@ export default function AdminPaymentsPage() {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, status, provider]);
+
+  // Ghi nhận đã chuyển tiền hoàn cọc cho gia sư (toast do axiosInstance hiển thị).
+  const confirmRefund = async () => {
+    setRefunding(true);
+    try {
+      await adminService.confirmRefund(refundTarget.id);
+    } catch {
+      // axiosInstance đã báo lỗi; tải lại để thấy trạng thái mới nhất.
+    }
+    setRefunding(false);
+    setRefundTarget(null);
+    load();
+  };
 
   const counts = data.counts || {};
   const payments = data.payments || [];
@@ -265,6 +282,21 @@ export default function AdminPaymentsPage() {
                           <StatusIcon className="h-3.5 w-3.5" />
                           {meta.label}
                         </span>
+                        {p.refundedAt ? (
+                          <p className="mt-1 text-xs text-slate-500">Đã hoàn: {formatDateTime(p.refundedAt)}</p>
+                        ) : (
+                          p.refundDueAt && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setRefundTarget(p)}
+                              className="mt-1.5 flex h-7 border-amber-300 px-2.5 text-xs text-amber-800 hover:bg-amber-50"
+                            >
+                              Xác nhận đã hoàn cọc
+                            </Button>
+                          )
+                        )}
                       </td>
                       <td className="px-4 py-3 text-xs text-slate-500">
                         <p>Tạo: {formatDateTime(p.createdAt)}</p>
@@ -281,6 +313,24 @@ export default function AdminPaymentsPage() {
 
       {payments.length > 0 && (
         <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} className="pt-1" />
+      )}
+
+      {refundTarget && (
+        <Modal onClose={() => setRefundTarget(null)} panelClassName="max-w-md p-6">
+          <h2 className="text-lg font-bold text-slate-900">Xác nhận đã hoàn cọc</h2>
+          <p className="mt-2 text-sm text-slate-600">
+            Bạn đã chuyển {formatVnd(refundTarget.amount)} cho gia sư {refundTarget.tutor?.fullName || ""} (mã lớp{" "}
+            {refundTarget.classItem?.classCode || "—"})? Hệ thống chỉ ghi nhận và báo gia sư, không tự chuyển tiền.
+          </p>
+          <div className="mt-5 flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setRefundTarget(null)}>
+              Để sau
+            </Button>
+            <Button type="button" onClick={confirmRefund} disabled={refunding}>
+              Đã chuyển tiền
+            </Button>
+          </div>
+        </Modal>
       )}
     </div>
   );

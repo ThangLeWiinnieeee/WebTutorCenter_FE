@@ -22,7 +22,13 @@ import ClassAttendanceDialog from "@/features/attendance/components/ClassAttenda
 import MyClassDetailDialog from "@/features/classes/components/MyClassDetailDialog";
 import { fetchMyClassesThunk } from "@/features/classes/store/classThunks";
 import { refreshUnreadCountThunk } from "@/features/notifications/store/notificationThunks";
-import { formatDateTime, formatPrice, formatStudentGender } from "@/features/classes/utils/classFormatters";
+import {
+  formatDate,
+  formatDateTime,
+  formatPrice,
+  formatStudentGender,
+  hasClassStarted,
+} from "@/features/classes/utils/classFormatters";
 import { STATUS_META } from "@/features/classes/utils/applicationStatus";
 
 const PAGE_SIZE = 10;
@@ -99,6 +105,9 @@ export default function MyClassesPanel() {
 
   const handleSelectAttendance = (application) => {
     setAttendanceApp(application);
+    if (!hasClassStarted(application.classItem)) {
+      toast.info(`Lớp này chưa bắt đầu học. Điểm danh mở từ ngày ${formatDate(application.classItem.startDate)}.`);
+    }
     if (window.innerWidth < 1024) {
       setTimeout(() => {
         attendanceSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -360,10 +369,14 @@ export default function MyClassesPanel() {
                         type="button"
                         size="sm"
                         onClick={() => handleSelectAttendance(application)}
-                        className="h-8 bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-700"
+                        className={`h-8 px-3 text-xs font-semibold ${
+                          hasClassStarted(classItem)
+                            ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                            : "bg-slate-200 text-slate-600 hover:bg-slate-300"
+                        }`}
                       >
                         <CalendarCheck2 className="mr-1.5 h-3.5 w-3.5" />
-                        Điểm danh
+                        {hasClassStarted(classItem) ? "Điểm danh" : "Lớp chưa bắt đầu"}
                       </Button>
                     )}
                   </div>

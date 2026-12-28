@@ -31,6 +31,7 @@ const DEFAULT_NOTIFICATION_ICON = { icon: Bell, className: "bg-slate-100 text-sl
 // Thông báo quản trị dẫn tới trang duyệt tương ứng.
 const NOTIFICATION_LINK = {
   CLASS_APPLICATION_SELECTED: { to: "/admin/class-applications", label: "Đến trang duyệt nhận lớp" },
+  CLASS_FEE_PAYMENT_FAILED: { to: "/admin/payments", label: "Đến trang thanh toán" },
   CLASS_APPLICATION_CANCELLED: { to: "/admin/class-applications", label: "Đến trang duyệt nhận lớp" },
   CLASS_APPLICATION_CANCEL_REQUESTED: {
     to: "/admin/application-cancellations",

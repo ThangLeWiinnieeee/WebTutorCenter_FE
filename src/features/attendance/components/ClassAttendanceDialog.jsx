@@ -799,6 +799,17 @@ const ClassAttendanceDialog = ({ open = true, classId, onClose, inline = false }
             </div>
           ) : (
             <>
+              {currentPeriod?.status === "pending_start" && (
+                <div
+                  role="status"
+                  className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-medium text-amber-800"
+                >
+                  <Clock className="h-4 w-4 shrink-0" />
+                  Lớp này chưa bắt đầu học. Điểm danh mở từ ngày{" "}
+                  {formatDateVN(currentPeriod.startDate, { withTime: false })}.
+                </div>
+              )}
+
               {/* Monthly summary */}
               {currentPeriod && (
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">

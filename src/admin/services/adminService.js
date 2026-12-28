@@ -47,6 +47,7 @@ const adminService = {
   // Thống kê tổng hợp (dashboard + trang thống kê) + quản lý thanh toán phí nhận lớp
   getStatsSummary: () => axiosInstance.get(API_ENDPOINTS.ADMIN.STATS_SUMMARY),
   getAdminPayments: (params) => axiosInstance.get(API_ENDPOINTS.ADMIN.PAYMENTS, { params }),
+  confirmRefund: (id) => axiosInstance.patch(API_ENDPOINTS.ADMIN.PAYMENT_REFUND(id)),
 };
 
 export default adminService;

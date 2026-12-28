@@ -27,6 +27,7 @@ const MyPostsPage = lazy(() => import("@/features/classes/pages/MyPostsPage"));
 const ClassInvitationsPage = lazy(() => import("@/features/classes/pages/ClassInvitationsPage"));
 const ClassReceivingGuidePage = lazy(() => import("@/features/classes/pages/ClassReceivingGuidePage"));
 const ContractTemplatePage = lazy(() => import("@/features/classes/pages/ContractTemplatePage"));
+const TuitionContractPage = lazy(() => import("@/features/classes/pages/TuitionContractPage"));
 const NotificationsPage = lazy(() => import("@/features/notifications/pages/NotificationsPage"));
 const MyVouchersPage = lazy(() => import("@/features/vouchers/pages/MyVouchersPage"));
 const MyReviewsPage = lazy(() => import("@/features/reviews/pages/MyReviewsPage"));
@@ -92,6 +93,7 @@ const router = createBrowserRouter([
       { path: "/classes", element: <NewClassesPage /> },
       { path: "/classes/:id", element: <NewClassDetailPage /> },
       { path: "/contract-template", element: <ContractTemplatePage /> },
+      { path: "/tuition-contract", element: <TuitionContractPage /> },
       { path: CLASS_RECEIVING_GUIDE_ROUTE, element: <ClassReceivingGuidePage /> },
     ],
   },

@@ -80,6 +80,11 @@ const Footer = () => {
                   </Link>
                 </li>
               ) : null}
+              <li>
+                <Link to="/tuition-contract" className="hover:text-white transition-colors">
+                  Hợp đồng ba bên
+                </Link>
+              </li>
             </ul>
           </div>
 

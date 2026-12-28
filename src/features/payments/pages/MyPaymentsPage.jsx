@@ -131,6 +131,13 @@ export default function MyPaymentsPage() {
                       Tạo lúc {formatDateTime(p.createdAt)}
                       {p.paidAt ? ` · Thanh toán lúc ${formatDateTime(p.paidAt)}` : ""}
                     </p>
+                    {p.refundDueAt && (
+                      <p className="mt-1 text-xs font-semibold text-amber-700">
+                        {p.refundedAt
+                          ? `Đã hoàn tiền lúc ${formatDateTime(p.refundedAt)}`
+                          : "Được hoàn tiền — đang chờ trung tâm chuyển khoản"}
+                      </p>
+                    )}
                     <p className="mt-0.5 text-xs text-slate-400">Mã giao dịch: {p.txnRef}</p>
                   </div>
                   <div className="shrink-0 text-right">
