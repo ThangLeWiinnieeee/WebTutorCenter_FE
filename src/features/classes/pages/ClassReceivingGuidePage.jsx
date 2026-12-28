@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import DirectSupportCard from "../components/DirectSupportCard";
-import { CONTRACT_ROUTE } from "../constants";
+import { CONTRACT_ROUTE, TUITION_CONTRACT_ROUTE } from "../constants";
 import { RECEIVING_FLOWS, RECEIVING_REQUIREMENTS } from "../constants/classReceivingGuide";
 
 const controlClass =
@@ -259,6 +259,12 @@ export default function ClassReceivingGuidePage() {
               className={`${controlClass} border border-slate-200 text-slate-700 hover:bg-slate-50`}
             >
               Đọc hợp đồng mẫu
+            </Link>
+            <Link
+              to={TUITION_CONTRACT_ROUTE}
+              className={`${controlClass} border border-slate-200 text-slate-700 hover:bg-slate-50`}
+            >
+              Hợp đồng ba bên (học phí, tiền cọc)
             </Link>
           </div>
         </section>

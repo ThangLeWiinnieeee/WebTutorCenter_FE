@@ -24,9 +24,10 @@ const resolveContractPlaceholders = (html, settings, classCode) => {
   );
 };
 
-// Hợp đồng mẫu được admin soạn và lưu trong database; classCode được điền khi mở từ chi tiết lớp.
-const ContractTemplate = ({ classCode, innerRef }) => {
+// Hợp đồng mẫu được admin soạn và lưu trong database (hoặc nội dung cố định truyền qua html); classCode được điền khi mở từ chi tiết lớp.
+const ContractTemplate = ({ classCode, innerRef, html }) => {
   const { data, loading, error } = useSiteSettings();
+  const source = html || (error ? "" : data.contractHtml);
 
   if (loading) {
     return (
@@ -39,14 +40,14 @@ const ContractTemplate = ({ classCode, innerRef }) => {
     );
   }
 
-  if (error || !data.contractHtml) return null;
+  if (!source) return null;
 
   return (
     <div
       ref={innerRef}
       className="contract-document mx-auto max-w-3xl bg-white text-[13.5px] leading-relaxed text-slate-800 [font-family:'Times_New_Roman',Times,serif] [&_blockquote]:my-3 [&_blockquote]:border-l-4 [&_blockquote]:border-slate-300 [&_blockquote]:pl-4 [&_h1]:mb-4 [&_h1]:text-center [&_h1]:text-xl [&_h1]:font-bold [&_h1]:uppercase [&_h1]:text-slate-900 [&_h2]:mt-6 [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-slate-900 [&_h3]:my-2 [&_h3]:font-bold [&_h3]:text-slate-900 [&_li]:my-1.5 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-2.5 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6"
       dangerouslySetInnerHTML={{
-        __html: resolveContractPlaceholders(data.contractHtml, data, classCode),
+        __html: resolveContractPlaceholders(source, data, classCode),
       }}
     />
   );

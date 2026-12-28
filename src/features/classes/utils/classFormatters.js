@@ -5,7 +5,7 @@ import { formatDate as formatDateBase, formatDateTime as formatDateTimeBase } fr
 export const formatPrice = (value) => `${(value || 0).toLocaleString("vi-VN")}đ`;
 
 // Tỉ lệ phí gia sư trả để nhận lớp, tính trên học phí tháng đầu.
-const CLASS_FEE_RATE = 0.12;
+const CLASS_FEE_RATE = 0.25;
 export const CLASS_FEE_LABEL = `${Math.round(CLASS_FEE_RATE * 100)}% học phí tháng đầu`;
 
 // Tính phí nhận lớp từ học phí sau giảm giá, làm tròn tới 1.000đ giống backend.
@@ -20,6 +20,11 @@ export const classFee = (classItem) => {
 export const requiredSessionCount = (classItem) => (classItem?.sessionsPerWeek || 0) * 4;
 export const completionRequirementHint = (classItem) =>
   `Cần gia sư đã thanh toán phí nhận lớp và đủ ${requiredSessionCount(classItem)} buổi điểm danh hợp lệ.`;
+
+// Kỳ điểm danh mở từ 0h ngày bắt đầu theo giờ VN (khớp BE attendance.service).
+const vnDateKey = (value) => new Date(value).toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
+export const hasClassStarted = (classItem) =>
+  !classItem?.startDate || vnDateKey(Date.now()) >= vnDateKey(classItem.startDate);
 
 export const formatDate = (value) => formatDateBase(value, "-");
 export const formatDateTime = (value) => formatDateTimeBase(value, "-");

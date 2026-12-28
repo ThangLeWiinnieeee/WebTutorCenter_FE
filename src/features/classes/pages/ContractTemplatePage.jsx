@@ -8,7 +8,7 @@ import { copyContract, printContract } from "../utils/contractActions";
 
 // Trang hợp đồng mẫu độc lập — đích của lối tắt ở chân trang.
 // Trang xem và in hợp đồng gia sư mẫu.
-const ContractTemplatePage = () => {
+const ContractTemplatePage = ({ title = "Hợp đồng mẫu giao (nhận) lớp", html }) => {
   const contentRef = useRef(null);
 
   return (
@@ -22,7 +22,7 @@ const ContractTemplatePage = () => {
             <ArrowLeft className="h-4 w-4" />
             Về danh sách lớp cần gia sư
           </Link>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">Hợp đồng mẫu giao (nhận) lớp</h1>
+          <h1 className="mt-2 text-2xl font-bold text-slate-900">{title}</h1>
           <p className="mt-1 text-sm text-slate-500">
             Bạn có thể sao chép hoặc in hợp đồng ra để điền thông tin và ký tên.
           </p>
@@ -49,7 +49,7 @@ const ContractTemplatePage = () => {
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <ContractTemplate innerRef={contentRef} />
+        <ContractTemplate innerRef={contentRef} html={html} />
       </div>
     </div>
   );

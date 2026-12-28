@@ -37,6 +37,7 @@ import {
   formatDateTime,
   formatPrice,
   formatStudentGender,
+  hasClassStarted,
   requiredSessionCount,
 } from "@/features/classes/utils/classFormatters";
 import { CLASS_STATUS_META } from "@/features/classes/utils/classStatus";
@@ -463,10 +464,14 @@ export default function MyPostsPanel() {
                   <Button
                     type="button"
                     onClick={(e) => openAttendance(e, item)}
-                    className="h-9 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700"
+                    className={`h-9 rounded-lg px-4 text-sm font-semibold ${
+                      hasClassStarted(item)
+                        ? "bg-indigo-600 text-white hover:bg-indigo-700"
+                        : "bg-slate-200 text-slate-600 hover:bg-slate-300"
+                    }`}
                   >
                     <ClipboardCheck className="mr-2 h-4 w-4" />
-                    Điểm danh buổi học
+                    {hasClassStarted(item) ? "Điểm danh buổi học" : "Lớp chưa bắt đầu"}
                   </Button>
                 )}
                 {!item.matchedTutor ? (

@@ -58,6 +58,7 @@ const API_ENDPOINTS = {
     // Thống kê tổng hợp + quản lý thanh toán phí nhận lớp
     STATS_SUMMARY: "/admin/stats/summary",
     PAYMENTS: "/admin/payments",
+    PAYMENT_REFUND: (id) => `/admin/payments/${id}/refund`,
   },
   LOCATIONS: {
     PROVINCES: "/locations/provinces",
