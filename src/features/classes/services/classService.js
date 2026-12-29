@@ -19,7 +19,7 @@ const classService = {
     axiosInstance.post(API_ENDPOINTS.CLASSES.SELECT_APPLICANT(id, applicationId)),
   cancelApplication: (id, reason) =>
     axiosInstance.post(API_ENDPOINTS.CLASSES.CANCEL_APPLICATION(id), { reason }),
-  completeClass: (id) => axiosInstance.post(API_ENDPOINTS.CLASSES.COMPLETE(id)),
+  completeClass: (id, reason) => axiosInstance.post(API_ENDPOINTS.CLASSES.COMPLETE(id), { reason }),
   validatePromo: (code, amount) => axiosInstance.post(API_ENDPOINTS.PROMOS.VALIDATE, { code, amount }),
   // Mời gia sư trực tiếp
   createInvite: (payload) => axiosInstance.post(API_ENDPOINTS.CLASSES.INVITE, payload),

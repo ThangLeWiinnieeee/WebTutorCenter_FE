@@ -9,6 +9,7 @@ import axiosInstance from "@/services/axiosInstance";
 import API_ENDPOINTS from "@/constants/apiEndpoints";
 import { getAdminClassesThunk, deleteAdminClassThunk } from "@/admin/store/adminThunks";
 import { ADMIN_PAGE_SIZE as PAGE_SIZE, CLASS_DEFAULT_FILTERS as DEFAULT_FILTERS } from "@/admin/constants";
+import { completeClassThunk } from "@/features/classes/store/classThunks";
 import { formatDate } from "@/features/classes/utils/classFormatters";
 import ClassDetailModal from "@/admin/components/classes/ClassDetailModal";
 import ClassDeleteModal from "@/admin/components/classes/ClassDeleteModal";
@@ -37,6 +38,7 @@ const AdminClassesPage = () => {
   const [page, setPage] = useState(1);
   const [subjects, setSubjects] = useState([]);
   const [detailClass, setDetailClass] = useState(null);
+  const [endingEarly, setEndingEarly] = useState(false);
   const [deleteClass, setDeleteClass] = useState(null);
 
   const debouncedKeyword = useDebouncedValue(keywordInput.trim());
@@ -86,6 +88,17 @@ const AdminClassesPage = () => {
     setFilters(DEFAULT_FILTERS);
     setKeywordInput("");
     setPage(1);
+  };
+
+  // Chốt kết thúc sớm thay gia sư (học viên đã yêu cầu nhưng gia sư không xác nhận).
+  const handleEndEarly = async () => {
+    setEndingEarly(true);
+    const result = await dispatch(completeClassThunk({ id: detailClass.id }));
+    setEndingEarly(false);
+    if (!result.error) {
+      setDetailClass(null);
+      refetch();
+    }
   };
 
   // Xác nhận xóa mềm lớp đang chọn.
@@ -316,7 +329,14 @@ const AdminClassesPage = () => {
         </div>
       </section>
 
-      {detailClass && <ClassDetailModal classItem={detailClass} onClose={() => setDetailClass(null)} />}
+      {detailClass && (
+        <ClassDetailModal
+          classItem={detailClass}
+          onClose={() => setDetailClass(null)}
+          onEndEarly={handleEndEarly}
+          endingEarly={endingEarly}
+        />
+      )}
 
       <ClassDeleteModal
         classItem={deleteClass}

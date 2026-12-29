@@ -26,7 +26,7 @@ const Field = ({ icon: Icon, label, children }) => (
 );
 
 // Modal xem chi tiết bài đăng lớp trong trang quản lý lớp.
-const ClassDetailModal = ({ classItem, onClose }) => {
+const ClassDetailModal = ({ classItem, onClose, onEndEarly, endingEarly }) => {
   if (!classItem) return null;
 
   return (
@@ -121,10 +121,31 @@ const ClassDetailModal = ({ classItem, onClose }) => {
           </div>
         </div>
 
+        {classItem.earlyEndReason && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700">
+            <p className="font-semibold">
+              {classItem.status === "matched"
+                ? "Học viên yêu cầu kết thúc sớm, gia sư chưa xác nhận"
+                : "Lớp đã kết thúc sớm theo yêu cầu của học viên"}
+            </p>
+            <p className="mt-1">Lý do: {classItem.earlyEndReason}</p>
+          </div>
+        )}
+
         <p className="text-xs text-slate-400">Tạo lúc {formatDateTime(classItem.createdAt)}</p>
       </div>
 
-      <div className="flex justify-end border-t border-slate-100 px-6 py-4">
+      <div className="flex justify-end gap-3 border-t border-slate-100 px-6 py-4">
+        {classItem.earlyEndReason && classItem.status === "matched" && (
+          <Button
+            type="button"
+            onClick={onEndEarly}
+            disabled={endingEarly}
+            className="h-10 rounded-lg bg-amber-600 text-white hover:bg-amber-700"
+          >
+            Kết thúc lớp thay gia sư
+          </Button>
+        )}
         <Button
           type="button"
           variant="outline"
