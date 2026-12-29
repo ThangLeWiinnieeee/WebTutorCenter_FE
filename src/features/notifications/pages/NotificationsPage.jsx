@@ -60,6 +60,8 @@ const NOTIFICATION_ICON_MAP = {
   // Nhắc chọn gia sư gấp (lớp sắp bắt đầu, chưa chọn ai) — màu cam gợi sự khẩn
   CLASS_SELECTION_REMINDER: { icon: Clock, className: "bg-orange-50 text-orange-600" },
   CLASS_COMPLETED_REWARD: { icon: Gift, className: "bg-violet-50 text-violet-600" },
+  CLASS_EARLY_END_REQUESTED: { icon: Clock, className: "bg-amber-50 text-amber-600" },
+  CLASS_ENDED_EARLY: { icon: CheckCircle2, className: "bg-slate-100 text-slate-500" },
   CLASS_INVITE_RECEIVED: { icon: Handshake, className: "bg-blue-50 text-brand" },
   CLASS_INVITE_ACCEPTED: { icon: CheckCircle2, className: "bg-emerald-50 text-emerald-600" },
   CLASS_INVITE_DECLINED: { icon: XCircle, className: "bg-rose-50 text-rose-600" },
@@ -87,6 +89,7 @@ const NOTIFICATION_LINK = {
   CLASS_SELECTION_REMINDER: { to: "/my-posts", label: "Chọn gia sư ngay" },
   CLASS_MATCHED: { to: "/my-posts", label: "Xem bài đăng của tôi" },
   CLASS_COMPLETED_REWARD: { to: "/my-vouchers", label: "Xem kho mã giảm giá" },
+  CLASS_EARLY_END_REQUESTED: { to: "/my-classes", label: "Xem và xác nhận" },
   // Luồng mời gia sư trực tiếp
   CLASS_INVITE_RECEIVED: { to: "/class-invitations", label: "Xem lời mời dạy lớp" },
   CLASS_INVITE_ACCEPTED: { to: "/my-posts", label: "Xem bài đăng của tôi" },

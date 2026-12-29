@@ -73,11 +73,12 @@ const MyClassDetailDialog = ({ open, application, onClose, onCancelled, onComple
   // Gia sư chỉ xác nhận hoàn thành sau khi đã mở khóa (đã trả phí) và lớp đã ghép (matched)
   const canComplete = isUnlocked && classItem.status === "matched";
   const classCompleted = classItem.status === "completed";
+  const earlyEndRequested = canComplete && classItem.completedByPoster && Boolean(classItem.earlyEndReason);
 
   // Xác nhận đã hoàn thành lớp.
   const handleComplete = async () => {
     setCompleting(true);
-    const result = await dispatch(completeClassThunk(classItem.id));
+    const result = await dispatch(completeClassThunk({ id: classItem.id }));
     setCompleting(false);
     if (!result.error) onCompleted?.();
   };
@@ -238,12 +239,26 @@ const MyClassDetailDialog = ({ open, application, onClose, onCancelled, onComple
           </div>
         )}
 
+        {/* Học viên xin kết thúc sớm → chờ gia sư xác nhận */}
+        {earlyEndRequested && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+            <p className="text-sm font-semibold text-amber-700">Học viên yêu cầu kết thúc lớp sớm</p>
+            <p className="mt-1 text-sm text-amber-700/90">Lý do: {classItem.earlyEndReason}</p>
+            <p className="mt-1 text-sm text-amber-700/90">
+              Kiểm tra số buổi điểm danh trước khi xác nhận, vì tiền cọc và học phí được tính theo số buổi đó.
+              Nếu không đồng ý, hãy liên hệ admin.
+            </p>
+          </div>
+        )}
+
         {/* Completed notice */}
         {classCompleted && (
           <div className="rounded-xl border border-violet-100 bg-violet-50 px-4 py-3">
             <p className="flex items-center gap-2 text-sm font-semibold text-violet-700">
               <CheckCircle2 className="h-4 w-4" />
-              Lớp đã hoàn thành — bạn đã nhận mã giảm giá trong &quot;Kho mã giảm giá&quot;.
+              {classItem.earlyEndReason
+                ? "Lớp đã kết thúc sớm. Xem thông báo để biết về tiền cọc và học phí."
+                : 'Lớp đã hoàn thành — bạn đã nhận mã giảm giá trong "Kho mã giảm giá".'}
             </p>
           </div>
         )}
@@ -508,7 +523,7 @@ const MyClassDetailDialog = ({ open, application, onClose, onCancelled, onComple
                   type="button"
                   onClick={handleComplete}
                   disabled={completing}
-                  title={completionRequirementHint(classItem)}
+                  title={earlyEndRequested ? undefined : completionRequirementHint(classItem)}
                   className="h-10 rounded-lg bg-violet-600 text-white hover:bg-violet-700 sm:mr-auto"
                 >
                   {completing ? (
@@ -516,7 +531,7 @@ const MyClassDetailDialog = ({ open, application, onClose, onCancelled, onComple
                   ) : (
                     <CheckCircle2 className="mr-2 h-4 w-4" />
                   )}
-                  Xác nhận hoàn thành
+                  {earlyEndRequested ? "Xác nhận kết thúc sớm" : "Xác nhận hoàn thành"}
                 </Button>
               ))}
             {(isUnlocked || classCompleted) && classItem.id && (

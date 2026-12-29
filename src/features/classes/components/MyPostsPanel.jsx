@@ -29,7 +29,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Modal from "@/components/shared/Modal";
 import {
-  completeClassThunk,
   deleteClassThunk,
   fetchMyPostsThunk,
 } from "@/features/classes/store/classThunks";
@@ -38,10 +37,10 @@ import {
   formatPrice,
   formatStudentGender,
   hasClassStarted,
-  requiredSessionCount,
 } from "@/features/classes/utils/classFormatters";
 import { CLASS_STATUS_META } from "@/features/classes/utils/classStatus";
 import Pagination from "@/components/shared/Pagination";
+import CompleteClassDialog from "@/features/classes/components/CompleteClassDialog";
 import ClassApplicantsDialog from "@/features/classes/components/ClassApplicantsDialog";
 import { OCCUPATION_STATUS_LABEL, GENDER_LABEL } from "@/features/tutors/constants";
 import ReviewDialog from "@/features/reviews/components/ReviewDialog";
@@ -76,7 +75,8 @@ export default function MyPostsPanel() {
   const navigate = useNavigate();
   const { myPosts, myPostsPagination, loadingMyPosts, error } = useSelector((state) => state.classes);
   const [page, setPage] = useState(1);
-  const [completingId, setCompletingId] = useState(null);
+  // Bài đăng đang mở hộp thoại xác nhận kết thúc lớp
+  const [completeTarget, setCompleteTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   // Bài đăng đang mở hộp thoại "Gia sư ứng tuyển"
@@ -106,16 +106,11 @@ export default function MyPostsPanel() {
     setReviewTarget(item);
   };
 
-  // Người đăng xác nhận hoàn thành lớp (lớp đang ở trạng thái matched)
-  const handleComplete = async (e, id) => {
+  // Mở hộp thoại xác nhận kết thúc lớp (lớp đang ở trạng thái matched)
+  const openComplete = (e, item) => {
     e.preventDefault();
     e.stopPropagation();
-    setCompletingId(id);
-    const result = await dispatch(completeClassThunk(id));
-    setCompletingId(null);
-    if (!result.error) {
-      dispatch(fetchMyPostsThunk({ page, limit: PAGE_SIZE }));
-    }
+    setCompleteTarget(item);
   };
 
   // Sửa bài: điều hướng sang form ở chế độ chỉnh sửa
@@ -480,28 +475,19 @@ export default function MyPostsPanel() {
                   </p>
                 ) : item.completedByPoster ? (
                   <p className="text-sm font-medium text-amber-600">
-                    Bạn đã xác nhận hoàn thành — đang chờ gia sư xác nhận.
+                    {item.earlyEndReason
+                      ? "Bạn đã yêu cầu kết thúc sớm — đang chờ gia sư xác nhận. Nếu gia sư không xác nhận, hãy liên hệ admin."
+                      : "Bạn đã xác nhận hoàn thành — đang chờ gia sư xác nhận."}
                   </p>
                 ) : (
                   <Button
                     type="button"
-                    onClick={(e) => handleComplete(e, item.id)}
-                    disabled={completingId === item.id || item.validSessionCount < requiredSessionCount(item)}
+                    onClick={(e) => openComplete(e, item)}
                     className="h-9 rounded-lg bg-violet-600 px-4 text-sm font-semibold text-white hover:bg-violet-700"
                   >
-                    {completingId === item.id ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : (
-                      <CheckCircle2 className="mr-2 h-4 w-4" />
-                    )}
+                    <CheckCircle2 className="mr-2 h-4 w-4" />
                     Xác nhận đã hoàn thành
                   </Button>
-                )}
-                {item.matchedTutor && item.validSessionCount < requiredSessionCount(item) && (
-                  <p className="text-sm text-slate-500">
-                    Đã có {item.validSessionCount}/{requiredSessionCount(item)} buổi hợp lệ, đủ buổi mới xác
-                    nhận được.
-                  </p>
                 )}
               </div>
             )}
@@ -609,6 +595,17 @@ export default function MyPostsPanel() {
         onClose={() => setApplicantsPost(null)}
         onSelected={() => dispatch(fetchMyPostsThunk({ page, limit: PAGE_SIZE }))}
       />
+
+      {completeTarget && (
+        <CompleteClassDialog
+          classItem={completeTarget}
+          onClose={() => setCompleteTarget(null)}
+          onCompleted={() => {
+            setCompleteTarget(null);
+            dispatch(fetchMyPostsThunk({ page, limit: PAGE_SIZE }));
+          }}
+        />
+      )}
 
       {/* Hộp thoại đánh giá gia sư (lớp đã hoàn thành) */}
       <ReviewDialog

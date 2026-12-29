@@ -44,8 +44,8 @@ const CONTRACT_HTML = `
 <h2>Điều 3. Tiền cọc nhận lớp</h2>
 <ol>
   <li>Bên B nộp cho Bên A tiền cọc (phí nhận lớp) bằng 25% học phí tháng đầu tiên, sau khi được duyệt nhận lớp và trước khi nhận thông tin liên hệ của Bên C.</li>
-  <li>Nếu lớp dừng khi Bên C học chưa đủ 25% số buổi của tháng đầu tiên, Bên A hoàn lại cho Bên B toàn bộ số tiền cọc Bên B đã thực nộp.</li>
-  <li>Nếu Bên C đã học từ 25% số buổi của tháng đầu tiên trở lên, tiền cọc trở thành phí dịch vụ của Bên A và không được hoàn lại.</li>
+  <li>Nếu lớp dừng khi Bên C học không quá 25% số buổi của tháng đầu tiên, Bên A hoàn lại cho Bên B toàn bộ số tiền cọc Bên B đã thực nộp.</li>
+  <li>Nếu Bên C đã học quá 25% số buổi của tháng đầu tiên, tiền cọc trở thành phí dịch vụ của Bên A và không được hoàn lại.</li>
   <li>Bên A hoàn tiền trong vòng ........ ngày làm việc kể từ ngày duyệt cho lớp dừng.</li>
   <li>Bên A có quyền từ chối hoàn cọc nếu Bên B cung cấp thông tin sai sự thật hoặc thỏa thuận riêng với Bên C để tránh nghĩa vụ trong hợp đồng này.</li>
 </ol>
@@ -54,8 +54,8 @@ const CONTRACT_HTML = `
 <ol>
   <li>Bên C thanh toán học phí trực tiếp cho Bên B, bằng tiền mặt hoặc chuyển khoản, chậm nhất ........ ngày sau khi kết thúc mỗi tháng học.</li>
   <li>Học phí phải trả bằng số buổi đã học hợp lệ nhân với học phí mỗi buổi.</li>
-  <li>Nếu lớp dừng khi đã học từ 25% số buổi của tháng đầu tiên trở lên, Bên C phải thanh toán đủ học phí cho Bên B theo số buổi đã học, trong vòng ........ ngày kể từ ngày dừng lớp.</li>
-  <li>Nếu lớp dừng khi học chưa đủ 25% số buổi của tháng đầu tiên, các buổi đã học được xem là học thử và Bên C không phải trả học phí, trừ khi Bên B và Bên C có thỏa thuận khác bằng văn bản.</li>
+  <li>Nếu lớp dừng khi đã học quá 25% số buổi của tháng đầu tiên, Bên C phải thanh toán đủ học phí cho Bên B theo số buổi đã học, trong vòng ........ ngày kể từ ngày dừng lớp.</li>
+  <li>Nếu lớp dừng khi học không quá 25% số buổi của tháng đầu tiên, các buổi đã học được xem là học thử và Bên C không phải trả học phí, trừ khi Bên B và Bên C có thỏa thuận khác bằng văn bản.</li>
   <li>Việc thay đổi học phí hoặc số buổi học phải được Bên B và Bên C đồng ý và báo cho Bên A.</li>
 </ol>
 

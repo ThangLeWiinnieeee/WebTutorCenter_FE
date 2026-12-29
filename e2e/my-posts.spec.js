@@ -47,17 +47,49 @@ test.describe("Bài đăng của tôi — lớp đã có gia sư", () => {
     await expect(completeButton(page)).toHaveCount(0);
   });
 
-  test("Chưa đủ buổi: khóa nút hoàn thành và báo tiến độ", async ({ page }) => {
-    await openPost(page, { matchedTutor: PAID_TUTOR, validSessionCount: 7 });
-    await expect(attendanceButton(page)).toBeEnabled();
-    await expect(completeButton(page)).toBeDisabled();
-    await expect(page.getByText(/Đã có 7\/8 buổi hợp lệ/)).toBeVisible();
+  // 8 buổi/tháng → mốc 25% là 2 buổi; đúng mốc vẫn chưa phải trả học phí.
+  for (const [learned, note] of [
+    [2, /bạn không phải trả học phí/],
+    [3, /học phí 3 buổi đã học, tạm tính 600.000/],
+  ]) {
+    test(`Kết thúc sớm khi học ${learned}/8 buổi: báo nghĩa vụ và bắt buộc lý do`, async ({ page }) => {
+      await openPost(page, { matchedTutor: PAID_TUTOR, validSessionCount: learned, finalFeePerMonth: 1600000 });
+      let body;
+      await page.route("**/api/classes/class-1/complete", (route) => {
+        body = route.request().postDataJSON();
+        return route.fulfill({ json: { success: true, data: { classItem: {} } } });
+      });
+      await completeButton(page).click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog.getByText(`${learned}/8 buổi`)).toBeVisible();
+      await expect(dialog.getByText(note)).toBeVisible();
+      await page.screenshot({ path: `test-results/early-end-${learned}.png` });
+      const submit = dialog.getByRole("button", { name: "Gửi yêu cầu kết thúc" });
+      await expect(submit).toBeDisabled();
+      await dialog.getByRole("textbox").fill("Con tôi chuyển trường");
+      await submit.click();
+      await expect(dialog).toHaveCount(0);
+      expect(body).toEqual({ reason: "Con tôi chuyển trường" });
+    });
+  }
+
+  test("Đủ buổi: xác nhận hoàn thành không cần lý do", async ({ page }) => {
+    await openPost(page, { matchedTutor: PAID_TUTOR, validSessionCount: 8 });
+    await completeButton(page).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("textbox")).toHaveCount(0);
+    await expect(dialog.getByRole("button", { name: "Xác nhận hoàn thành" })).toBeEnabled();
   });
 
-  test("Đủ buổi: bấm được nút hoàn thành", async ({ page }) => {
-    await openPost(page, { matchedTutor: PAID_TUTOR, validSessionCount: 8 });
-    await expect(completeButton(page)).toBeEnabled();
-    await expect(page.getByText(/buổi hợp lệ/)).toHaveCount(0);
+  test("Đã xin kết thúc sớm: báo chờ gia sư, hướng dẫn liên hệ admin", async ({ page }) => {
+    await openPost(page, {
+      matchedTutor: PAID_TUTOR,
+      validSessionCount: 3,
+      completedByPoster: true,
+      earlyEndReason: "Con tôi chuyển trường",
+    });
+    await expect(page.getByText(/đang chờ gia sư xác nhận.*liên hệ admin/)).toBeVisible();
+    await expect(completeButton(page)).toHaveCount(0);
   });
 
   test("Gia sư đang xin hủy: ẩn nút hoàn thành, vẫn xem được buổi đã học", async ({ page }) => {

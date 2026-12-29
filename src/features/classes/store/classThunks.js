@@ -104,11 +104,11 @@ export const cancelApplicationThunk = createApiThunk(
   "Hủy đơn thất bại",
 );
 
-// Xác nhận đã hoàn thành lớp (cần cả hai phía xác nhận).
+// Xác nhận kết thúc lớp (cần cả hai phía xác nhận); reason chỉ gửi khi học viên kết thúc sớm.
 export const completeClassThunk = createApiThunk(
   "classes/complete",
-  async (id) => {
-    const res = await classService.completeClass(id);
+  async ({ id, reason }) => {
+    const res = await classService.completeClass(id, reason);
     return res.data.data.classItem;
   },
   "Xác nhận hoàn thành thất bại",
