@@ -14,6 +14,7 @@ import { CLASS_RECEIVING_GUIDE_ROUTE } from "@/features/classes/constants";
 
 // Các trang tải theo nhu cầu (React.lazy) để mỗi route thành một chunk riêng.
 const HomePage = lazy(() => import("@/pages/HomePage"));
+const PrivacyPolicyPage = lazy(() => import("@/pages/PrivacyPolicyPage"));
 const ProfilePage = lazy(() => import("@/features/profile/pages/ProfilePage"));
 const CompleteProfilePage = lazy(() => import("@/features/profile/pages/CompleteProfilePage"));
 const RegisterTutorPage = lazy(() => import("@/features/tutors/pages/RegisterTutorPage"));
@@ -94,6 +95,7 @@ const router = createBrowserRouter([
       { path: "/classes/:id", element: <NewClassDetailPage /> },
       { path: "/contract-template", element: <ContractTemplatePage /> },
       { path: "/tuition-contract", element: <TuitionContractPage /> },
+      { path: "/privacy-policy", element: <PrivacyPolicyPage /> },
       { path: CLASS_RECEIVING_GUIDE_ROUTE, element: <ClassReceivingGuidePage /> },
     ],
   },

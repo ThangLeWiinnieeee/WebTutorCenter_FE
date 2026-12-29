@@ -159,7 +159,7 @@ const Footer = () => {
             <Link to="#" className="hover:underline">
               Điều khoản dịch vụ
             </Link>
-            <Link to="#" className="hover:underline">
+            <Link to="/privacy-policy" className="hover:underline">
               Chính sách bảo mật
             </Link>
           </div>
